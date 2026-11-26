@@ -1,0 +1,1704 @@
+[
+  {
+    "legacyId": 1,
+    "slug": "piramida",
+    "subjectSlug": "geometriya",
+    "grade": 10,
+    "order": 1,
+    "shortName": "Piramida",
+    "title": "Muntazam To‘rtburchakli Piramida",
+    "subjectLabel": "Geometriya (10-sinf)",
+    "description": "Asosi muntazam ko‘pburchakdan, yon yoqlari esa teng yonli uchburchaklardan iborat fazoviy ko‘pyoq. Piramida balandligi (h), yon yoq balandligi — apofema (l) va asos apofemasi (r) o‘zaro to‘g‘ri burchakli uchburchak hosil qiladi.",
+    "structure": {
+      "heading": "Asosiy elementlari va yoyilmasi:",
+      "items": [
+        {
+          "label": "Balandlik (h)",
+          "color": "#dc2626",
+          "text": "Piramida uchidan asos tekisligiga tushirilgan perpendikulyar."
+        },
+        {
+          "label": "Apofema (l)",
+          "color": "#16a34a",
+          "text": "Muntazam piramida yon yog‘ining balandligi (l² = h² + r²)."
+        },
+        {
+          "label": "Asos apofemasi (r)",
+          "color": "#eab308",
+          "text": "Asos markazidan asos tomonigacha bo‘lgan masofa (r = a/2)."
+        },
+        {
+          "label": "Yoyilmasi (Net)",
+          "color": null,
+          "text": "1 ta kvadrat asos va 4 ta teng yonli uchburchakdan iborat."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Misrdagi Xeops ehromi (piramidasi) dunyodagi eng mashhur muntazam to‘rtburchakli piramida bo‘lib, dastlabki balandligi 146,6 metrni tashkil etgan.",
+    "formula": "V = (1/3) · S_asos · h   |   S_yon = (1/2) · P_asos · l   |   S_to‘la = S_asos + S_yon",
+    "model": {
+      "type": "pyramid",
+      "url": "/models/pyramid.glb",
+      "hasNet": true,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "height",
+        "name": "Balandlik (h)",
+        "color": "#dc2626",
+        "description": "Piramida uchidan asos tekisligiga tushirilgan perpendikulyar."
+      },
+      {
+        "id": "apothem",
+        "name": "Apofema (l)",
+        "color": "#16a34a",
+        "description": "Muntazam piramida yon yog‘ining balandligi (l² = h² + r²)."
+      },
+      {
+        "id": "base_apothem",
+        "name": "Asos apofemasi (r)",
+        "color": "#eab308",
+        "description": "Asos markazidan asos tomonigacha bo‘lgan masofa (r = a/2)."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "piramida-q1",
+        "type": "single_choice",
+        "prompt": "Asosining perimetri 20 sm va apofemasi (l) 6 sm bo‘lgan muntazam piramidaning yon sirti yuzini toping.",
+        "options": [
+          {
+            "id": "o1",
+            "text": "60 sm²",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "120 sm²",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "40 sm²",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 2,
+    "slug": "kesik-piramida",
+    "subjectSlug": "geometriya",
+    "grade": 10,
+    "order": 2,
+    "shortName": "Kesik piramida",
+    "title": "Muntazam Kesik Piramida",
+    "subjectLabel": "Geometriya (10-sinf)",
+    "description": "Piramidani asosiga parallel tekislik bilan kesish natijasida hosil bo‘lgan jism. Muntazam kesik piramidaning yon yoqlari o‘zaro teng bo‘lgan teng yonli trapetsiyalardan iborat.",
+    "structure": {
+      "heading": "Asosiy elementlari va yoyilmasi:",
+      "items": [
+        {
+          "label": "Balandlik (h)",
+          "color": "#dc2626",
+          "text": "Ikki parallel asos tekisliklari orasidagi eng qisqa masofa."
+        },
+        {
+          "label": "Apofema (l)",
+          "color": "#16a34a",
+          "text": "Yon yoq (teng yonli trapetsiya) ning balandligi."
+        },
+        {
+          "label": "Yoyilmasi (Net)",
+          "color": null,
+          "text": "2 ta o‘xshash kvadrat asos (katta va kichik) hamda 4 ta teng yonli trapetsiya."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Qurilishda bino poydevorlari (fundamentlar) va me’moriy obelisklar yuqori mustahkamlikka ega bo‘lishi uchun kesik piramida shaklida loyihalanadi.",
+    "formula": "V = (1/3)·h·(S₁ + √(S₁·S₂) + S₂)   |   S_yon = (1/2)·(P₁ + P₂)·l",
+    "model": {
+      "type": "truncated_pyramid",
+      "url": "/models/truncated_pyramid.glb",
+      "hasNet": true,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "height",
+        "name": "Balandlik (h)",
+        "color": "#dc2626",
+        "description": "Ikki parallel asos tekisliklari orasidagi eng qisqa masofa."
+      },
+      {
+        "id": "apothem",
+        "name": "Apofema (l)",
+        "color": "#16a34a",
+        "description": "Yon yoq (teng yonli trapetsiya) ning balandligi."
+      },
+      {
+        "id": "base_apothem",
+        "name": "Asos apofemasi (r₁)",
+        "color": "#eab308",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "kesik-piramida-q1",
+        "type": "single_choice",
+        "prompt": "Asoslarining perimetrlari 12 sm va 20 sm, apofemasi 4 sm bo‘lgan muntazam kesik piramidaning yon sirtini toping.",
+        "options": [
+          {
+            "id": "o1",
+            "text": "64 sm²",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "128 sm²",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "32 sm²",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 3,
+    "slug": "silindr",
+    "subjectSlug": "geometriya",
+    "grade": 11,
+    "order": 3,
+    "shortName": "Silindr",
+    "title": "To‘g‘ri Doiraviy Silindr",
+    "subjectLabel": "Geometriya (11-sinf)",
+    "description": "To‘g‘ri to‘rtburchakni uning bir tomoni atrofida 360° aylantirishdan hosil bo‘lgan aylanish jismi. Silindr yoyilganda yon sirti tomonlari 2πR va h ga teng to‘g‘ri to‘rtburchakka aylanadi.",
+    "structure": {
+      "heading": "Asosiy elementlari va yoyilmasi:",
+      "items": [
+        {
+          "label": "Balandlik (h)",
+          "color": "#dc2626",
+          "text": "Ikki asos markazlarini tutashtiruvchi o‘q kesma."
+        },
+        {
+          "label": "Yasovchi (l)",
+          "color": "#16a34a",
+          "text": "Aylana nuqtalarini tutashtiruvchi yon sirt chizig‘i (l = h)."
+        },
+        {
+          "label": "Yoyilmasi (Net)",
+          "color": null,
+          "text": "2 ta teng doira asos va 1 ta to‘g‘ri to‘rtburchak (yon sirti)."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Avtomobil dvigatelidagi porshenlar harakatlanadigan kamera, gaz quvurlari va konserva idishlari silindr shaklida tayyorlanadi.",
+    "formula": "V = π · R² · h   |   S_yon = 2 · π · R · h   |   S_to‘la = 2πR(R + h)",
+    "model": {
+      "type": "cylinder",
+      "url": "/models/cylinder.glb",
+      "hasNet": true,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "height",
+        "name": "O‘q balandligi (h)",
+        "color": "#dc2626",
+        "description": "Ikki asos markazlarini tutashtiruvchi o‘q kesma."
+      },
+      {
+        "id": "generatrix",
+        "name": "Yasovchi (l)",
+        "color": "#16a34a",
+        "description": "Aylana nuqtalarini tutashtiruvchi yon sirt chizig‘i (l = h)."
+      },
+      {
+        "id": "radius",
+        "name": "Asos radiusi (R)",
+        "color": "#eab308",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "silindr-q1",
+        "type": "single_choice",
+        "prompt": "Asosining radiusi 2 sm va balandligi 5 sm bo‘lgan silindrning hajmini toping.",
+        "options": [
+          {
+            "id": "o1",
+            "text": "20π sm³",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "10π sm³",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "40π sm³",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 4,
+    "slug": "konus",
+    "subjectSlug": "geometriya",
+    "grade": 11,
+    "order": 4,
+    "shortName": "Konus",
+    "title": "To‘g‘ri Doiraviy Konus",
+    "subjectLabel": "Geometriya (11-sinf)",
+    "description": "To‘g‘ri burchakli uchburchakni katetlaridan biri atrofida aylantirishdan hosil bo‘lgan jism. Konus yoyilganda yon sirti radiusi l (yasovchi) ga teng doiraviy sektor hosil qiladi.",
+    "structure": {
+      "heading": "Asosiy elementlari va yoyilmasi:",
+      "items": [
+        {
+          "label": "Balandlik (h)",
+          "color": "#dc2626",
+          "text": "Konus uchidan asos markazigacha bo‘lgan masofa."
+        },
+        {
+          "label": "Yasovchi (l)",
+          "color": "#16a34a",
+          "text": "Konus uchini asos aylanasi bilan tutashtiruvchi kesma (l² = h² + R²)."
+        },
+        {
+          "label": "Yoyilmasi (Net)",
+          "color": null,
+          "text": "1 ta doira asos va 1 ta doiraviy sektor (yon sirti)."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Bir xil asos va bir xil balandlikka ega bo‘lgan konusning hajmi silindr hajmidan roppa-rosa 3 marta kichik bo‘ladi.",
+    "formula": "V = (1/3) · π · R² · h   |   S_yon = π · R · l   |   l = √(h² + R²)",
+    "model": {
+      "type": "cone",
+      "url": "/models/cone.glb",
+      "hasNet": true,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "height",
+        "name": "Balandlik (h)",
+        "color": "#dc2626",
+        "description": "Konus uchidan asos markazigacha bo‘lgan masofa."
+      },
+      {
+        "id": "generatrix",
+        "name": "Yasovchi (l)",
+        "color": "#16a34a",
+        "description": "Konus uchini asos aylanasi bilan tutashtiruvchi kesma (l² = h² + R²)."
+      },
+      {
+        "id": "radius",
+        "name": "Asos radiusi (R)",
+        "color": "#1d4ed8",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "konus-q1",
+        "type": "single_choice",
+        "prompt": "Asosining radiusi 3 sm va balandligi 4 sm bo‘lgan konusning yasovchisi (l) nechaga teng?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "5 sm",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "7 sm",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "12 sm",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 5,
+    "slug": "shar-va-sfera",
+    "subjectSlug": "geometriya",
+    "grade": 11,
+    "order": 5,
+    "shortName": "Shar va Sfera",
+    "title": "Aylanish Jismlari: Shar va Sfera",
+    "subjectLabel": "Geometriya (11-sinf)",
+    "description": "Yarim doirani diametri atrofida aylantirishdan hosil bo‘lgan jism. Sfera — sharning tashqi sirti, katta doira esa sharni teng ikkiga bo‘luvchi markaziy kesimdir.",
+    "structure": {
+      "heading": "Asosiy elementlari:",
+      "items": [
+        {
+          "label": "Radius (R)",
+          "color": "#eab308",
+          "text": "Shar markazidan sfera nuqtasigacha bo‘lgan masofa."
+        },
+        {
+          "label": "Diametr (D)",
+          "color": "#dc2626",
+          "text": "Markazdan o‘tuvchi eng katta vatar (D = 2R)."
+        },
+        {
+          "label": "Katta doira",
+          "color": "#1e3a8a",
+          "text": "Radiusi shar radiusiga teng bo‘lgan markaziy kesim (S = πR²)."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Bir xil hajmga ega bo‘lgan barcha geometrik jismlar ichida eng kichik sirt yuzasiga ega jism bu — shardir (shuning uchun yomg‘ir tomchilari shar shaklini oladi).",
+    "formula": "V = (4/3) · π · R³   |   S_sfera = 4 · π · R²",
+    "model": {
+      "type": "sphere",
+      "url": "/models/sphere.glb",
+      "hasNet": false,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "radius",
+        "name": "Radius (R)",
+        "color": "#eab308",
+        "description": "Shar markazidan sfera nuqtasigacha bo‘lgan masofa."
+      },
+      {
+        "id": "diameter",
+        "name": "Diametr (D = 2R)",
+        "color": "#dc2626",
+        "description": "Markazdan o‘tuvchi eng katta vatar (D = 2R)."
+      },
+      {
+        "id": "great_circle",
+        "name": "Katta doira",
+        "color": "#1e3a8a",
+        "description": "Radiusi shar radiusiga teng bo‘lgan markaziy kesim (S = πR²)."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "shar-va-sfera-q1",
+        "type": "single_choice",
+        "prompt": "Radiusi 3 sm bo‘lgan sferaning sirt yuzi nechaga teng?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "36π sm²",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "12π sm²",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "9π sm²",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 6,
+    "slug": "prizma",
+    "subjectSlug": "geometriya",
+    "grade": 10,
+    "order": 6,
+    "shortName": "Prizma",
+    "title": "Muntazam Uchburchakli Prizma",
+    "subjectLabel": "Geometriya (10-sinf)",
+    "description": "Ikki asosi parallel tekisliklarda yotuvchi teng muntazam uchburchaklardan, yon yoqlari esa to‘g‘ri to‘rtburchaklardan iborat ko‘pyoq. To‘g‘ri prizmada yon qirra balandlikka teng.",
+    "structure": {
+      "heading": "Asosiy elementlari va yoyilmasi:",
+      "items": [
+        {
+          "label": "Balandlik (h)",
+          "color": "#dc2626",
+          "text": "Asos tekisliklari orasidagi masofa."
+        },
+        {
+          "label": "Yon qirra (l)",
+          "color": "#16a34a",
+          "text": "Yon yoqlarni tutashtiruvchi kesma (to‘g‘ri prizmada l = h)."
+        },
+        {
+          "label": "Yoyilmasi (Net)",
+          "color": null,
+          "text": "2 ta muntazam uchburchak asos va 3 ta to‘g‘ri to‘rtburchak yon yoq."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Fizikada shisha uchburchakli prizma orqali oq yorug‘lik o‘tkazilganda, u 7 xil kamalak ranglariga (spektrga) ajraladi.",
+    "formula": "V = S_asos · h   |   S_yon = P_asos · h   |   S_asos = (a²√3)/4",
+    "model": {
+      "type": "prism",
+      "url": "/models/prism.glb",
+      "hasNet": true,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "height",
+        "name": "Balandlik (h)",
+        "color": "#dc2626",
+        "description": "Asos tekisliklari orasidagi masofa."
+      },
+      {
+        "id": "lateral_edge",
+        "name": "Yon qirra (l)",
+        "color": "#16a34a",
+        "description": "Yon yoqlarni tutashtiruvchi kesma (to‘g‘ri prizmada l = h)."
+      },
+      {
+        "id": "base_side",
+        "name": "Asos tomoni (a)",
+        "color": "#eab308",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "prizma-q1",
+        "type": "single_choice",
+        "prompt": "Asosining perimetri 15 sm va balandligi 4 sm bo‘lgan to‘g‘ri prizmaning yon sirti yuzini toping.",
+        "options": [
+          {
+            "id": "o1",
+            "text": "60 sm²",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "20 sm²",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "30 sm²",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 7,
+    "slug": "parallelepiped",
+    "subjectSlug": "geometriya",
+    "grade": 10,
+    "order": 7,
+    "shortName": "Parallelepiped",
+    "title": "To‘g‘ri Burchakli Parallelepiped",
+    "subjectLabel": "Geometriya (10-sinf)",
+    "description": "Barcha 6 ta yog‘i to‘g‘ri to‘rtburchaklardan iborat to‘g‘ri prizma. Uning bitta uchidan chiquvchi uchta qirrasi (a, b, c) parallelepipedning o‘lchamlari deyiladi.",
+    "structure": {
+      "heading": "Asosiy elementlari va yoyilmasi:",
+      "items": [
+        {
+          "label": "O‘lchamlari (a, b, c)",
+          "color": null,
+          "text": "Uzunligi, eni va balandligi."
+        },
+        {
+          "label": "Fazoviy diagonal (d)",
+          "color": "#dc2626",
+          "text": "Qarama-qarshi uchlarni tutashtiruvchi kesma (d² = a² + b² + c²)."
+        },
+        {
+          "label": "Yoyilmasi (Net)",
+          "color": null,
+          "text": "Juft-jufti bilan teng bo‘lgan 6 ta to‘g‘ri to‘rtburchak."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: G‘isht, gugurt qutisi, kitob va sinf xonamizning o‘zi to‘g‘ri burchakli parallelepiped shakliga eng yaqqol misoldir.",
+    "formula": "V = a · b · c   |   S_to‘la = 2(ab + bc + ac)   |   d = √(a² + b² + c²)",
+    "model": {
+      "type": "parallelepiped",
+      "url": "/models/parallelepiped.glb",
+      "hasNet": true,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "space_diagonal",
+        "name": "Fazoviy diagonal (d)",
+        "color": "#dc2626",
+        "description": "Qarama-qarshi uchlarni tutashtiruvchi kesma (d² = a² + b² + c²)."
+      },
+      {
+        "id": "height",
+        "name": "Balandlik (c)",
+        "color": "#16a34a",
+        "description": null
+      },
+      {
+        "id": "base_diagonal",
+        "name": "Asos diagonali",
+        "color": "#eab308",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "parallelepiped-q1",
+        "type": "single_choice",
+        "prompt": "O‘lchamlari 2 sm, 3 sm va 6 sm bo‘lgan to‘g‘ri burchakli parallelepipedning diagonalini toping.",
+        "options": [
+          {
+            "id": "o1",
+            "text": "7 sm",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "11 sm",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "36 sm",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 8,
+    "slug": "dnk-spirali",
+    "subjectSlug": "biologiya",
+    "grade": 9,
+    "order": 8,
+    "shortName": "DNK spirali",
+    "title": "DNK Qo‘sh Spirali va Kimyoviy Tarkibi",
+    "subjectLabel": "Biologiya (9-sinf)",
+    "description": "Dezoksiribonuklein kislota (DNK) — tirik organizmlarning irsiy axborotini saqlovchi va nasldan-naslga o‘tkazuvchi biopolimer. Uning monomerlari nukleotidlar hisoblanadi.",
+    "structure": {
+      "heading": "DNK nimadan tashkil topgan?",
+      "items": [
+        {
+          "label": "1. Azotli asoslar (4 xil)",
+          "color": null,
+          "text": "Purinlar — Adenin (A), Guanin (G); Pirimidinlar — Timin (T), Sitozin (C)."
+        },
+        {
+          "label": "2. Uglevod (pentoza)",
+          "color": null,
+          "text": "5 uglerodli Dezoksiriboza shakari."
+        },
+        {
+          "label": "3. Fosfat kislota qoldig‘i (H₃PO₄)",
+          "color": null,
+          "text": "Nukleotidlarni o‘zaro bog‘lab tashqi zanjirni hosil qiladi."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Insonning bitta hujayrasidagi DNK molekulasini to‘g‘ri chiziq qilib yoyib chiqilsa, uning uzunligi taxminan 2 metrga yetadi!",
+    "formula": "Nukleotid = Azotli asos + Dezoksiriboza + Fosfat kislota  |  A=T, G≡C",
+    "model": {
+      "type": "dna",
+      "url": "/models/dna.glb",
+      "hasNet": false,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "backbone",
+        "name": "Shakar-fosfat zanjiri",
+        "color": "#475569",
+        "description": null
+      },
+      {
+        "id": "adenine",
+        "name": "Adenin (A)",
+        "color": "#16a34a",
+        "description": null
+      },
+      {
+        "id": "thymine",
+        "name": "Timin (T)",
+        "color": "#eab308",
+        "description": null
+      },
+      {
+        "id": "guanine",
+        "name": "Guanin (G)",
+        "color": "#2563eb",
+        "description": null
+      },
+      {
+        "id": "cytosine",
+        "name": "Sitozin (C)",
+        "color": "#dc2626",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "dnk-spirali-q1",
+        "type": "single_choice",
+        "prompt": "DNK nukleotidi tarkibiga qaysi uglevod (shakar) kiradi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Dezoksiriboza",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Riboza",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Glyukoza",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 9,
+    "slug": "hayvon-hujayrasi",
+    "subjectSlug": "biologiya",
+    "grade": 7,
+    "order": 9,
+    "shortName": "Hayvon hujayrasi",
+    "title": "Eukariot Hayvon Hujayrasi Tuzilishi",
+    "subjectLabel": "Biologiya (7-sinf)",
+    "description": "Hayvon hujayrasi tashqi tomondan yupqa plazmatik membrana bilan o‘ralgan bo‘lib, qattiq hujayra devoriga ega emas. Ichki muhiti sitoplazma bilan to‘lgan.",
+    "structure": {
+      "heading": "Asosiy qismlari:",
+      "items": [
+        {
+          "label": "Membrana",
+          "color": "#10b981",
+          "text": "Hujayrani tashqi muhitdan ajratadi va moddalar almashinuvini boshqaradi."
+        },
+        {
+          "label": "Yadro",
+          "color": "#7c3aed",
+          "text": "Irsiy axborot (xromosomalar) saqlanadigan boshqaruv markazi."
+        },
+        {
+          "label": "Mitoxondriya",
+          "color": "#f97316",
+          "text": "Organik moddalarni parchalab, energiya (ATF) ishlab chiqaruvchi organoid."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Voyaga yetgan odam organizmida o‘rtacha 30–37 trillionta tirik hujayra mavjud bo‘lib, har soniyada millionlab yangi hujayralar hosil bo‘ladi.",
+    "formula": "Hujayra = Plazmatik membrana + Sitoplazma + Yadro + Organoidlar",
+    "model": {
+      "type": "cell",
+      "url": "/models/cell.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "membrane",
+        "name": "Plazmatik membrana",
+        "color": "#10b981",
+        "description": "Hujayrani tashqi muhitdan ajratadi va moddalar almashinuvini boshqaradi."
+      },
+      {
+        "id": "nucleus",
+        "name": "Yadro (DNK markazi)",
+        "color": "#7c3aed",
+        "description": "Irsiy axborot (xromosomalar) saqlanadigan boshqaruv markazi."
+      },
+      {
+        "id": "mitochondria",
+        "name": "Mitoxondriya (ATF)",
+        "color": "#f97316",
+        "description": "Organik moddalarni parchalab, energiya (ATF) ishlab chiqaruvchi organoid."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "hayvon-hujayrasi-q1",
+        "type": "single_choice",
+        "prompt": "Hujayrani energiya (ATF) bilan ta’minlovchi organoid qaysi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Mitoxondriya",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Ribosoma",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Lizosoma",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 10,
+    "slug": "osimlik-hujayrasi",
+    "subjectSlug": "biologiya",
+    "grade": 6,
+    "order": 10,
+    "shortName": "O‘simlik hujayrasi",
+    "title": "O‘simlik Hujayrasining Fazoviy Tuzilishi",
+    "subjectLabel": "Biologiya (6-sinf)",
+    "description": "O‘simlik hujayrasi hayvon hujayrasidan uchta asosiy belgisi bilan farq qiladi: qalin sellyuloza hujayra devori, yashil plastidalar (xloroplastlar) va yirik markaziy vakuola.",
+    "structure": {
+      "heading": "O‘ziga xos tarkibiy qismlari:",
+      "items": [
+        {
+          "label": "Hujayra devori",
+          "color": "#15803d",
+          "text": "Sellyulozadan iborat qattiq qobiq, hujayraga mustahkam shakl beradi."
+        },
+        {
+          "label": "Xloroplastlar",
+          "color": "#22c55e",
+          "text": "Tarkibida yashil xlorofill bo‘lib, quyosh nuri yordamida fotosintezni amalga oshiradi."
+        },
+        {
+          "label": "Markaziy vakuola",
+          "color": "#38bdf8",
+          "text": "Hujayra shirasi bilan to‘lgan bo‘shliq, ichki bosimni (turgor) saqlaydi."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Yashil o‘simliklar xloroplastlardagi fotosintez jarayoni tufayli atmosferaga barcha tirik mavjudotlar nafas oladigan kislorodni chiqaradi.",
+    "formula": "Fotosintez: 6CO₂ + 6H₂O + Quyosh nuri → C₆H₁₂O₆ (Glyukoza) + 6O₂↑",
+    "model": {
+      "type": "plant_cell",
+      "url": "/models/plant_cell.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "cell_wall",
+        "name": "Sellyuloza qobig‘i",
+        "color": "#15803d",
+        "description": "Sellyulozadan iborat qattiq qobiq, hujayraga mustahkam shakl beradi."
+      },
+      {
+        "id": "vacuole",
+        "name": "Markaziy vakuola",
+        "color": "#38bdf8",
+        "description": "Hujayra shirasi bilan to‘lgan bo‘shliq, ichki bosimni (turgor) saqlaydi."
+      },
+      {
+        "id": "chloroplasts",
+        "name": "Xloroplastlar",
+        "color": "#22c55e",
+        "description": "Tarkibida yashil xlorofill bo‘lib, quyosh nuri yordamida fotosintezni amalga oshiradi."
+      },
+      {
+        "id": "nucleus",
+        "name": "Yadro",
+        "color": "#7c3aed",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "osimlik-hujayrasi-q1",
+        "type": "single_choice",
+        "prompt": "O‘simlik hujayrasida fotosintez jarayoni qaysi organoidda kechadi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Xloroplastda",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Vakuolada",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Ribosomada",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 11,
+    "slug": "odam-yuragi",
+    "subjectSlug": "biologiya",
+    "grade": 8,
+    "order": 11,
+    "shortName": "Odam yuragi",
+    "title": "Odam Yuragining 4 Kamerali Tuzilishi",
+    "subjectLabel": "Biologiya (8-sinf)",
+    "description": "Odam yuragi ko‘krak qafasida joylashgan mushakli nasos organ bo‘lib, to‘liq to‘siq bilan o‘ng va chap yarmiga bo‘lingan. U 2 ta bo‘lmacha va 2 ta qorinchadan iborat.",
+    "structure": {
+      "heading": "Yurak kameralari va tomirlari:",
+      "items": [
+        {
+          "label": "Chap bo‘lmacha va chap qorincha",
+          "color": "#dc2626",
+          "text": "Kislorodga boy arterial qonni katta qon aylanish doirasiga (Aortaga) haydaydi."
+        },
+        {
+          "label": "O‘ng bo‘lmacha va o‘ng qorincha",
+          "color": "#2563eb",
+          "text": "Karbonat angidridga boy venoz qonni o‘pkalarga (kichik doiraga) yuboradi."
+        },
+        {
+          "label": "Klapankalar",
+          "color": null,
+          "text": "Qonning faqat bir yo‘nalishda (bo‘lmachadan qorinchaga) oqishini ta’minlaydi."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Inson yuragi sutkasiga o‘rtacha 100 000 marta qisqarib, bir kunda 7 000 litrdan ortiq qonni tomirlar bo‘ylab haydaydi.",
+    "formula": "Yurak sikli (0.8 sek) = Bo‘lmachalar sistolasi (0.1s) + Qorinchalar sistolasi (0.3s) + Diastola (0.4s)",
+    "model": {
+      "type": "heart",
+      "url": "/models/heart.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "left_side",
+        "name": "Chap qism (Arterial qon)",
+        "color": "#dc2626",
+        "description": "Kislorodga boy arterial qonni katta qon aylanish doirasiga (Aortaga) haydaydi."
+      },
+      {
+        "id": "right_side",
+        "name": "O‘ng qism (Venoz qon)",
+        "color": "#2563eb",
+        "description": "Karbonat angidridga boy venoz qonni o‘pkalarga (kichik doiraga) yuboradi."
+      },
+      {
+        "id": "aorta",
+        "name": "Aorta ravog‘i",
+        "color": "#991b1b",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "odam-yuragi-q1",
+        "type": "single_choice",
+        "prompt": "Odam yuragining qaysi qismidan katta qon aylanish doirasi (Aorta) boshlanadi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Chap qorinchadan",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "O‘ng qorinchadan",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "O‘ng bo‘lmachadan",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 12,
+    "slug": "suv-molekulasi",
+    "subjectSlug": "kimyo",
+    "grade": 8,
+    "order": 12,
+    "shortName": "Suv (H₂O)",
+    "title": "Suv (H₂O) Molekulasining Fazoviy Tuzilishi",
+    "subjectLabel": "Kimyo (8-sinf)",
+    "description": "Suv molekulasi 1 ta kislorod va 2 ta vodorod atomidan iborat bo‘lib, kisloroddagi taqsimlanmagan ikkita elektron juftning itarishi hisobiga 104.5° burchakli shaklga ega.",
+    "structure": {
+      "heading": "Molekula tarkibi:",
+      "items": [
+        {
+          "label": "Kislorod atomi (1 ta)",
+          "color": "#dc2626",
+          "text": "Elektromanfiyligi yuqori bo‘lgani uchun manfiy qutb (δ⁻) hosil qiladi."
+        },
+        {
+          "label": "Vodorod atomlari (2 ta)",
+          "color": null,
+          "text": "Musbat qutbni (δ⁺) hosil qiladi, shu sababli suv kuchli qutbli erituvchidir."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Suv muzlaganda molekular orasidagi vodorod bog‘lar hisobiga hajmi 9% ga kengayadi, shuning uchun muz suv yuzasida cho‘kmasdan suzib yuradi.",
+    "formula": "Formula: H₂O   |   Valent burchagi: 104.5°   |   Molyar massa: 18 g/mol",
+    "model": {
+      "type": "molecule_h2o",
+      "url": "/models/molecule_h2o.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "oxygen",
+        "name": "Kislorod (O)",
+        "color": "#dc2626",
+        "description": "Elektromanfiyligi yuqori bo‘lgani uchun manfiy qutb (δ⁻) hosil qiladi."
+      },
+      {
+        "id": "hydrogen",
+        "name": "Vodorod (H)",
+        "color": "#f8fafc",
+        "description": null
+      },
+      {
+        "id": "bond",
+        "name": "Qutbli kovalent bog‘",
+        "color": "#64748b",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "suv-molekulasi-q1",
+        "type": "single_choice",
+        "prompt": "Suv molekulasidagi valent burchak necha gradusga teng?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "104.5°",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "180°",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "90°",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 13,
+    "slug": "metan",
+    "subjectSlug": "kimyo",
+    "grade": 9,
+    "order": 13,
+    "shortName": "Metan (CH₄)",
+    "title": "Metan (CH₄) Molekulasining Tetraedrik Tuzilishi",
+    "subjectLabel": "Kimyo (9-sinf)",
+    "description": "Alkanlar gomologik qatorining birinchi vakili — metan molekulasida uglerod atomi sp³ gibridlanish holatida bo‘lib, fazoda muntazam tetraedr shaklini hosil qiladi.",
+    "structure": {
+      "heading": "Molekula tarkibi:",
+      "items": [
+        {
+          "label": "Uglerod atomi (1 ta)",
+          "color": null,
+          "text": "Tetraedr markazida joylashgan (valentligi IV)."
+        },
+        {
+          "label": "Vodorod atomlari (4 ta)",
+          "color": null,
+          "text": "Tetraedr uchlarida 109°28' burchak ostida simmetrik joylashgan."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Tabiiy gazning 85–95% qismini metan gazi tashkil etadi; u to‘liq yonganda ko‘p miqdorda issiqlik ajratib, karbonat angidrid va suv hosil qiladi.",
+    "formula": "CH₄ + 2O₂ → CO₂ + 2H₂O + Q   |   Gibridlanish: sp³   |   Burchak: 109.5°",
+    "model": {
+      "type": "molecule_ch4",
+      "url": "/models/molecule_ch4.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "carbon",
+        "name": "Uglerod (C)",
+        "color": "#1e293b",
+        "description": null
+      },
+      {
+        "id": "hydrogen",
+        "name": "Vodorod (H)",
+        "color": "#f8fafc",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "metan-q1",
+        "type": "single_choice",
+        "prompt": "Metan molekulasidagi uglerod atomi qanday gibridlanish holatida bo‘ladi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "sp³",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "sp²",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "sp",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 14,
+    "slug": "karbonat-angidrid",
+    "subjectSlug": "kimyo",
+    "grade": 8,
+    "order": 14,
+    "shortName": "CO₂ gazi",
+    "title": "Karbonat Angidrid (CO₂) Molekulasi",
+    "subjectLabel": "Kimyo (8-sinf)",
+    "description": "Uglerod (IV)-oksid molekulasida markaziy uglerod atomi (sp gibridlangan) ikkita kislorod atomi bilan qo‘sh kovalent bog‘ orqali birikib, 180° li chiziqli shakl hosil qiladi.",
+    "structure": {
+      "heading": "Molekula tarkibi:",
+      "items": [
+        {
+          "label": "Uglerod (1 ta) va Kislorod (2 ta)",
+          "color": null,
+          "text": "O‘zaro ikkita qo‘sh bog‘ (O=C=O) bilan bog‘langan."
+        },
+        {
+          "label": "Qutbsiz molekula",
+          "color": null,
+          "text": "Simmetrik chiziqli bo‘lgani uchun dipol momenti nolga teng."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Qattiq holatdagi karbonat angidrid «quruq muz» deb ataladi; u -78.5°C da suyuqlanmasdan to‘g‘ridan-to‘g‘ri gazga aylanadi (sublimatsiya).",
+    "formula": "Formula: O = C = O   |   Geometriyasi: Chiziqli (180°)   |   M = 44 g/mol",
+    "model": {
+      "type": "molecule_co2",
+      "url": "/models/molecule_co2.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "carbon",
+        "name": "Uglerod (C)",
+        "color": "#1e293b",
+        "description": null
+      },
+      {
+        "id": "oxygen",
+        "name": "Kislorod (O)",
+        "color": "#dc2626",
+        "description": null
+      },
+      {
+        "id": "double_bond",
+        "name": "Qo‘sh bog‘ (=)",
+        "color": "#64748b",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "karbonat-angidrid-q1",
+        "type": "single_choice",
+        "prompt": "Karbonat angidrid (CO₂) molekulasining fazoviy shakli qanday?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Chiziqli (180°)",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Tetraedr (109.5°)",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Burchakli (104.5°)",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 15,
+    "slug": "osh-tuzi",
+    "subjectSlug": "kimyo",
+    "grade": 8,
+    "order": 15,
+    "shortName": "Osh tuzi (NaCl)",
+    "title": "Osh Tuzi (NaCl) Ionli Kristall Panjarasi",
+    "subjectLabel": "Kimyo (8-sinf)",
+    "description": "Natriy xlorid (osh tuzi) ionli bog‘lanishga ega modda bo‘lib, qattiq holatda musbat Na⁺ va manfiy Cl⁻ ionlari navbatma-navbat joylashgan kubik kristall panjarani hosil qiladi.",
+    "structure": {
+      "heading": "Kristall panjara tuzilishi:",
+      "items": [
+        {
+          "label": "Na⁺ ionlari",
+          "color": "#7c3aed",
+          "text": "Radiusi kichikroq musbat zaryadli kationlar."
+        },
+        {
+          "label": "Cl⁻ ionlari",
+          "color": "#16a34a",
+          "text": "Radiusi kattaroq manfiy zaryadli anionlar."
+        },
+        {
+          "label": "Koordinatsion soni",
+          "color": null,
+          "text": "Har bir Na⁺ ioni 6 ta Cl⁻ ioni bilan, har bir Cl⁻ esa 6 ta Na⁺ ioni bilan o‘ralgan."
+        }
+      ]
+    },
+    "fact": "💡 Amaliy fakt: Ionli kristall panjara juda mustahkam bo‘lgani uchun osh tuzi faqat 801°C yuqori haroratda suyuqlanadi va suvda eriganda elektr tokini yaxshi o‘tkazadi.",
+    "formula": "2Na + Cl₂ → 2NaCl   |   Bog‘lanish turi: Ionli   |   Suyuqlanish t°: 801°C",
+    "model": {
+      "type": "nacl",
+      "url": "/models/nacl.glb",
+      "hasNet": false,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "sodium",
+        "name": "Natriy kationi (Na⁺)",
+        "color": "#7c3aed",
+        "description": "Radiusi kichikroq musbat zaryadli kationlar."
+      },
+      {
+        "id": "chloride",
+        "name": "Xlor anioni (Cl⁻)",
+        "color": "#16a34a",
+        "description": "Radiusi kattaroq manfiy zaryadli anionlar."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "osh-tuzi-q1",
+        "type": "single_choice",
+        "prompt": "Osh tuzi (NaCl) kristall panjarasida har bir Na⁺ ioni nechta Cl⁻ ioni bilan o‘ralgan?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "6 ta",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "4 ta",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "2 ta",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 16,
+    "slug": "benzol",
+    "subjectSlug": "kimyo",
+    "grade": 10,
+    "order": 16,
+    "shortName": "Benzol (C₆H₆)",
+    "title": "Benzol (C₆H₆) Aromatik Halqasi",
+    "subjectLabel": "Kimyo (10-sinf)",
+    "description": "Benzol — aromatik uglevodorodlarning (arenlarning) eng oddiy vakili. Undagi barcha 6 ta uglerod atomi sp² gibridlangan bo‘lib, bitta tekislikda muntazam oltiburchak hosil qiladi.",
+    "structure": {
+      "heading": "Molekula tuzilishi:",
+      "items": [
+        {
+          "label": "Oltiburchakli halqa",
+          "color": null,
+          "text": "C–C bog‘ uzunliklari bir xil (0.140 nm) va bog‘ burchaklari 120° ga teng."
+        },
+        {
+          "label": "Aromatik π-tizim",
+          "color": "#2563eb",
+          "text": "6 ta p-elektron barcha uglerod atomlari orasida teng taqsimlanib, yagona halqali elektron bulut hosil qiladi."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Benzolning halqali tuzilishini 1865-yilda nemis kimyogari Avgust Kekule kashf etgan bo‘lib, u ko‘plab dori vositalari va polimerlar olishda asosiy xomashyo hisoblanadi.",
+    "formula": "Formula: C₆H₆   |   Gibridlanish: sp²   |   Bog‘ uzunligi: 0.140 nm",
+    "model": {
+      "type": "benzene",
+      "url": "/models/benzene.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "carbon",
+        "name": "Uglerod (C)",
+        "color": "#1e293b",
+        "description": null
+      },
+      {
+        "id": "hydrogen",
+        "name": "Vodorod (H)",
+        "color": "#f8fafc",
+        "description": null
+      },
+      {
+        "id": "pi_ring",
+        "name": "Umumiy π-elektron halqasi",
+        "color": "#2563eb",
+        "description": "6 ta p-elektron barcha uglerod atomlari orasida teng taqsimlanib, yagona halqali elektron bulut hosil qiladi."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "benzol-q1",
+        "type": "single_choice",
+        "prompt": "Benzol molekulasidagi uglerod atomlari orasidagi valent burchak necha gradus?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "120°",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "109.5°",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "180°",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 17,
+    "slug": "quyosh-sistemasi",
+    "subjectSlug": "fizika",
+    "grade": 9,
+    "order": 17,
+    "shortName": "Quyosh sistemasi",
+    "title": "Quyosh Sistemasi va Sayyoralar Harakati",
+    "subjectLabel": "Fizika (9-sinf)",
+    "description": "Sayyoralar Quyosh atrofida ellips shaklidagi orbitalar bo‘ylab butun olam tortishish kuchi ta’sirida harakatlanadi. Quyoshga yaqin sayyoralar tezroq aylanadi.",
+    "structure": {
+      "heading": "Tarkibiy qismlari:",
+      "items": [
+        {
+          "label": "Quyosh",
+          "color": "#f59e0b",
+          "text": "Sistema markazidagi yulduz (butun sistema massasining 99.86% qismi)."
+        },
+        {
+          "label": "Yer guruhi sayyoralari",
+          "color": null,
+          "text": "Merkuriy, Venera, Yer, Mars."
+        },
+        {
+          "label": "Gigant sayyoralar",
+          "color": null,
+          "text": "Yupiter, Saturn, Uran, Neptun."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Quyoshdan chiqqan yorug‘lik nuri Yergacha 8 daqiqa 20 soniyada yetib keladi.",
+    "formula": "Butun olam tortishish qonuni: F = G · (m₁ · m₂) / r²",
+    "model": {
+      "type": "solar",
+      "url": "/models/solar.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "sun",
+        "name": "Quyosh (Yulduz)",
+        "color": "#f59e0b",
+        "description": "Sistema markazidagi yulduz (butun sistema massasining 99.86% qismi)."
+      },
+      {
+        "id": "inner_planets",
+        "name": "Ichki sayyoralar",
+        "color": "#3b82f6",
+        "description": null
+      },
+      {
+        "id": "outer_giants",
+        "name": "Tashqi gigantlar",
+        "color": "#d97706",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "quyosh-sistemasi-q1",
+        "type": "single_choice",
+        "prompt": "Quyosh sistemasidagi Quyoshga eng yaqin sayyora qaysi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Merkuriy",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Venera",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Mars",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 18,
+    "slug": "atom-tuzilishi",
+    "subjectSlug": "fizika",
+    "grade": 9,
+    "order": 18,
+    "shortName": "Atom tuzilishi",
+    "title": "Atomning Planetar (Rezerford-Bor) Modeli",
+    "subjectLabel": "Fizika (9-sinf)",
+    "description": "Atom markazida musbat zaryadli yadro va uning atrofida ruxsat etilgan orbitallar bo‘ylab harakatlanuvchi manfiy zaryadli elektronlardan tashkil topgan.",
+    "structure": {
+      "heading": "Atom tarkibiy qismlari:",
+      "items": [
+        {
+          "label": "Protonlar (p⁺)",
+          "color": "#dc2626",
+          "text": "Yadro tarkibidagi musbat zaryadli zarralar (tartib raqamiga teng)."
+        },
+        {
+          "label": "Neytronlar (n⁰)",
+          "color": "#64748b",
+          "text": "Yadro tarkibidagi elektr neytral zarralar."
+        },
+        {
+          "label": "Elektronlar (e⁻)",
+          "color": "#2563eb",
+          "text": "Yadro atrofida aylanuvchi manfiy zarralar."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Atomning deyarli barcha massasi (99.9%) uning markazidagi yadroda to‘plangan bo‘lib, yadro atomning o‘zidan 100 000 marta kichikdir.",
+    "formula": "Massa soni: A = Z (protonlar) + N (neytronlar)",
+    "model": {
+      "type": "atom",
+      "url": "/models/atom.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "proton",
+        "name": "Proton (p⁺)",
+        "color": "#dc2626",
+        "description": "Yadro tarkibidagi musbat zaryadli zarralar (tartib raqamiga teng)."
+      },
+      {
+        "id": "neutron",
+        "name": "Neytron (n⁰)",
+        "color": "#64748b",
+        "description": "Yadro tarkibidagi elektr neytral zarralar."
+      },
+      {
+        "id": "electron",
+        "name": "Elektron (e⁻)",
+        "color": "#2563eb",
+        "description": "Yadro atrofida aylanuvchi manfiy zarralar."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "atom-tuzilishi-q1",
+        "type": "single_choice",
+        "prompt": "Atom yadrosi qaysi elementar zarralardan tashkil topgan?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Proton va neytronlardan",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Elektron va protonlardan",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Faqat elektronlardan",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 19,
+    "slug": "magnit-maydoni",
+    "subjectSlug": "fizika",
+    "grade": 8,
+    "order": 19,
+    "shortName": "Magnit maydoni",
+    "title": "Doimiy Magnit va Magnit Maydon Chiziqlari",
+    "subjectLabel": "Fizika (8-sinf)",
+    "description": "Har qanday magnit ikkita qutbga ega: Shimoliy (N) va Janubiy (S). Magnit maydon kuch chiziqlari magnit tashqarisida Shimoliy qutbdan chiqib, Janubiy qutbga kiradi.",
+    "structure": {
+      "heading": "Magnit maydon xususiyatlari:",
+      "items": [
+        {
+          "label": "Shimoliy qutb (N)",
+          "color": "#2563eb",
+          "text": "Kuch chiziqlari chiqadigan qutb."
+        },
+        {
+          "label": "Janubiy qutb (S)",
+          "color": "#dc2626",
+          "text": "Kuch chiziqlari kiradigan qutb."
+        },
+        {
+          "label": "Qutblar o‘zaro ta’siri",
+          "color": null,
+          "text": "Bir xil qutblar itarishadi (N↔N), har xil qutblar tortishadi (N→←S)."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Magnitni necha bo‘lakka bo‘lmang, har bir kichik bo‘lakda baribir ikkita qutb (N va S) saqlanib qoladi — bir qutbli magnit tabiatda mavjud emas.",
+    "formula": "Amper kuchi: F = B · I · l · sin(α)",
+    "model": {
+      "type": "magnet",
+      "url": "/models/magnet.glb",
+      "hasNet": false,
+      "explodable": true
+    },
+    "components": [
+      {
+        "id": "north",
+        "name": "Shimoliy qutb (N)",
+        "color": "#2563eb",
+        "description": "Kuch chiziqlari chiqadigan qutb."
+      },
+      {
+        "id": "south",
+        "name": "Janubiy qutb (S)",
+        "color": "#dc2626",
+        "description": "Kuch chiziqlari kiradigan qutb."
+      },
+      {
+        "id": "field_lines",
+        "name": "Magnit kuch chiziqlari",
+        "color": "#16a34a",
+        "description": null
+      }
+    ],
+    "quiz": [
+      {
+        "id": "magnit-maydoni-q1",
+        "type": "single_choice",
+        "prompt": "Magnit tashqarisida magnit maydon kuch chiziqlari qaysi yo‘nalishda bo‘ladi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Shimoliy qutbdan (N) Janubiy qutbga (S)",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Janubiy qutbdan (S) Shimoliy qutbga (N)",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Magnit markazidan chetga",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  },
+  {
+    "legacyId": 20,
+    "slug": "yer-qatlamlari",
+    "subjectSlug": "geografiya",
+    "grade": 6,
+    "order": 20,
+    "shortName": "Yer tuzilishi",
+    "title": "Yer Sayyorasining Ichki Qatlamlari",
+    "subjectLabel": "Geografiya (6-sinf)",
+    "description": "Yer shari markazidan yuzasigacha zichligi va harorati turlicha bo‘lgan konsentrik qatlamlardan iborat. Chuqurlashgan sari harorat va bosim keskin ortib boradi.",
+    "structure": {
+      "heading": "Yerning asosiy qatlamlari:",
+      "items": [
+        {
+          "label": "1. Yer po‘stlog‘i",
+          "color": "#0284c7",
+          "text": "Eng yupqa tashqi qattiq qobiq (okean ostida 5–10 km, materiklarda 35–70 km)."
+        },
+        {
+          "label": "2. Mantiya",
+          "color": "#b91c1c",
+          "text": "Yer hajmining 80% dan ortig‘ini egallovchi qatlam (2900 km chuqurlikkacha, t° ~2000°C)."
+        },
+        {
+          "label": "3. Tashqi yadro",
+          "color": "#f97316",
+          "text": "Suyuq holatdagi temir va nikeldan iborat (Yer magnit maydonini hosil qiladi)."
+        },
+        {
+          "label": "4. Ichki yadro",
+          "color": "#ca8a04",
+          "text": "Ulkan bosim ostida qattiq holatda turuvchi temir-nikel markazi (t° ~5500°C)."
+        }
+      ]
+    },
+    "fact": "💡 Qiziqarli fakt: Insoniyat qazigan eng chuqur quduq (Kola o‘ta chuqur qudug‘i) bor-yo‘g‘i 12.2 km chuqurlikka yetgan — bu Yer radiusining (6371 km) 0.2% qismigina xolos!",
+    "formula": "Yerning o‘rtacha radiusi: R = 6 371 km   |   Geotermik pog‘ona: har 33 m da +1°C",
+    "model": {
+      "type": "earth_layers",
+      "url": "/models/earth_layers.glb",
+      "hasNet": false,
+      "explodable": false
+    },
+    "components": [
+      {
+        "id": "crust",
+        "name": "Yer po‘stlog‘i (5–70 km)",
+        "color": "#0284c7",
+        "description": "Eng yupqa tashqi qattiq qobiq (okean ostida 5–10 km, materiklarda 35–70 km)."
+      },
+      {
+        "id": "mantle",
+        "name": "Mantiya (2900 km gacha)",
+        "color": "#b91c1c",
+        "description": "Yer hajmining 80% dan ortig‘ini egallovchi qatlam (2900 km chuqurlikkacha, t° ~2000°C)."
+      },
+      {
+        "id": "outer_core",
+        "name": "Tashqi suyuq yadro",
+        "color": "#f97316",
+        "description": "Suyuq holatdagi temir va nikeldan iborat (Yer magnit maydonini hosil qiladi)."
+      },
+      {
+        "id": "inner_core",
+        "name": "Ichki qattiq yadro",
+        "color": "#fef08a",
+        "description": "Ulkan bosim ostida qattiq holatda turuvchi temir-nikel markazi (t° ~5500°C)."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "yer-qatlamlari-q1",
+        "type": "single_choice",
+        "prompt": "Yer hajmining eng katta (80% dan ortiq) qismini qaysi ichki qatlam tashkil etadi?",
+        "options": [
+          {
+            "id": "o1",
+            "text": "Mantiya",
+            "correct": true
+          },
+          {
+            "id": "o2",
+            "text": "Yer po‘stlog‘i",
+            "correct": false
+          },
+          {
+            "id": "o3",
+            "text": "Ichki yadro",
+            "correct": false
+          }
+        ],
+        "explanation": null
+      }
+    ],
+    "status": "published"
+  }
+]

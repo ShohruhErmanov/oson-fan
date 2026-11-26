@@ -1,0 +1,10 @@
+# Normalise text files to LF in the repository and working copy.
+* text=auto eol=lf
+
+# The original app is kept byte-for-byte (see docs/PROJECT_AUDIT.md); never convert it.
+legacy/index.html -text
+
+# Binary assets
+*.glb binary
+*.png binary
+*.jpg binary

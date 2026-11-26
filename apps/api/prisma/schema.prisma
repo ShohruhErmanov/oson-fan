@@ -1,0 +1,554 @@
+// OSON FAN — PostgreSQL schema.
+// Conventions: UUID ids, snake_case tables/columns, timestamps, soft delete (deleted_at)
+// only on entities that teachers/admins remove through the UI and that are referenced
+// by learning history. Large binaries (GLB, images, audio) live in object storage;
+// only their keys/URLs are stored here. See docs/DATABASE_SCHEMA.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum PublicationStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum TopicContentKind {
+  STRUCTURE_ITEM
+  EXPLANATION
+  FORMULA
+  FACT
+  OBJECTIVE
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  MATCHING
+  ORDERING
+  FILL_IN_BLANK
+  IMAGE_CHOICE
+  MODEL_IDENTIFICATION
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ---------- Identity & organisation ----------
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  role         Role      @default(STUDENT)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  refreshTokens  RefreshToken[]
+  quizAttempts   QuizAttempt[]
+  progress       StudentProgress[]
+  achievements   UserAchievement[]
+  favorites      FavoriteTopic[]
+  submissions    AssignmentSubmission[]
+  auditLogs      AuditLog[]
+  uploadedModels ModelAsset[]
+  createdQrCodes QRCode[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// SHA-256 of the opaque token; the token itself is never stored.
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model School {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  region    String?
+  district  String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  classes  SchoolClass[]
+  teachers TeacherProfile[]
+  students StudentProfile[]
+
+  @@map("schools")
+}
+
+model SchoolClass {
+  id         String    @id @default(uuid()) @db.Uuid
+  schoolId   String    @map("school_id") @db.Uuid
+  /// e.g. "10-A"
+  name       String
+  gradeLevel Int       @map("grade_level")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  school      School           @relation(fields: [schoolId], references: [id])
+  teachers    ClassTeacher[]
+  students    StudentProfile[]
+  assignments Assignment[]
+
+  @@unique([schoolId, name])
+  @@map("classes")
+}
+
+model TeacherProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  schoolId  String?  @map("school_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school      School?        @relation(fields: [schoolId], references: [id])
+  classes     ClassTeacher[]
+  assignments Assignment[]
+
+  @@map("teacher_profiles")
+}
+
+/// Which teachers may manage which classes (authorization boundary for teachers).
+model ClassTeacher {
+  classId   String   @map("class_id") @db.Uuid
+  teacherId String   @map("teacher_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  class   SchoolClass    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@id([classId, teacherId])
+  @@index([teacherId])
+  @@map("class_teachers")
+}
+
+model StudentProfile {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @unique @map("user_id") @db.Uuid
+  schoolId       String?   @map("school_id") @db.Uuid
+  classId        String?   @map("class_id") @db.Uuid
+  totalXp        Int       @default(0) @map("total_xp")
+  currentStreak  Int       @default(0) @map("current_streak")
+  longestStreak  Int       @default(0) @map("longest_streak")
+  lastActiveDate DateTime? @map("last_active_date") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school School?      @relation(fields: [schoolId], references: [id])
+  class  SchoolClass? @relation(fields: [classId], references: [id])
+
+  @@index([classId])
+  @@map("student_profiles")
+}
+
+// ---------- Curriculum ----------
+
+model Subject {
+  id            String            @id @default(uuid()) @db.Uuid
+  slug          String            @unique
+  name          String
+  description   String            @default("")
+  icon          String            @default("shapes")
+  color         String            @default("#2563eb")
+  coverImageUrl String?           @map("cover_image_url")
+  order         Int               @default(0)
+  status        PublicationStatus @default(PUBLISHED)
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  deletedAt     DateTime?         @map("deleted_at")
+
+  topics Topic[]
+
+  @@map("subjects")
+}
+
+model Grade {
+  id     String  @id @default(uuid()) @db.Uuid
+  level  Int     @unique
+  name   String
+  topics Topic[]
+
+  @@map("grades")
+}
+
+model Topic {
+  id               String            @id @default(uuid()) @db.Uuid
+  slug             String            @unique
+  /// Position in the original single-page app (?mavzu=N). Keeps printed QR codes working.
+  legacyId         Int?              @unique @map("legacy_id")
+  subjectId        String            @map("subject_id") @db.Uuid
+  gradeId          String            @map("grade_id") @db.Uuid
+  modelAssetId     String?           @map("model_asset_id") @db.Uuid
+  title            String
+  shortName        String            @map("short_name")
+  description      String
+  structureHeading String            @default("") @map("structure_heading")
+  difficulty       Difficulty        @default(MEDIUM)
+  estimatedMinutes Int               @default(10) @map("estimated_minutes")
+  order            Int               @default(0)
+  status           PublicationStatus @default(DRAFT)
+  publishedAt      DateTime?         @map("published_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
+
+  subject     Subject           @relation(fields: [subjectId], references: [id])
+  grade       Grade             @relation(fields: [gradeId], references: [id])
+  modelAsset  ModelAsset?       @relation(fields: [modelAssetId], references: [id])
+  contents    TopicContent[]
+  quizzes     Quiz[]
+  qrCodes     QRCode[]
+  progress    StudentProgress[]
+  favorites   FavoriteTopic[]
+  assignments Assignment[]
+
+  @@index([subjectId, status, order])
+  @@map("topics")
+}
+
+/// Ordered blocks of lesson content (structure items, formula, fact, objectives...).
+model TopicContent {
+  id        String           @id @default(uuid()) @db.Uuid
+  topicId   String           @map("topic_id") @db.Uuid
+  kind      TopicContentKind
+  label     String?
+  text      String
+  color     String?
+  order     Int              @default(0)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, kind, order])
+  @@map("topic_contents")
+}
+
+// ---------- 3D assets ----------
+
+model ModelAsset {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Object-storage key (e.g. "models/heart.glb"). Never a blob: URL.
+  storageKey   String   @unique @map("storage_key")
+  /// Public HTTPS URL (or site-relative path) served to viewers and native AR apps.
+  publicUrl    String   @map("public_url")
+  format       String   @default("glb")
+  sizeBytes    Int?     @map("size_bytes")
+  sha256       String?
+  /// Key of the procedural generator, when the model was produced from code.
+  generatorKey String?  @map("generator_key")
+  hasNet       Boolean  @default(false) @map("has_net")
+  explodable   Boolean  @default(false)
+  uploadedById String?  @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  uploadedBy User?            @relation(fields: [uploadedById], references: [id])
+  components ModelComponent[]
+  animations ModelAnimation[]
+  topics     Topic[]
+
+  @@map("model_assets")
+}
+
+model ModelComponent {
+  id           String  @id @default(uuid()) @db.Uuid
+  modelAssetId String  @map("model_asset_id") @db.Uuid
+  /// Node reference inside the GLB (extras.componentId or node name "cmp__<key>").
+  key          String
+  name         String
+  description  String?
+  color        String
+  order        Int     @default(0)
+
+  modelAsset ModelAsset @relation(fields: [modelAssetId], references: [id], onDelete: Cascade)
+
+  @@unique([modelAssetId, key])
+  @@map("model_components")
+}
+
+model ModelAnimation {
+  id              String  @id @default(uuid()) @db.Uuid
+  modelAssetId    String  @map("model_asset_id") @db.Uuid
+  key             String
+  name            String
+  /// Name of the glTF animation clip.
+  clipName        String  @map("clip_name")
+  durationSeconds Float?  @map("duration_seconds")
+  stepMarkers     Json?   @map("step_markers")
+
+  modelAsset ModelAsset @relation(fields: [modelAssetId], references: [id], onDelete: Cascade)
+
+  @@unique([modelAssetId, key])
+  @@map("model_animations")
+}
+
+// ---------- Assessment ----------
+
+model Quiz {
+  id          String            @id @default(uuid()) @db.Uuid
+  topicId     String            @map("topic_id") @db.Uuid
+  title       String
+  passPercent Int               @default(70) @map("pass_percent")
+  status      PublicationStatus @default(PUBLISHED)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  topic     Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  questions Question[]
+  attempts  QuizAttempt[]
+
+  @@index([topicId])
+  @@map("quizzes")
+}
+
+model Question {
+  id          String       @id @default(uuid()) @db.Uuid
+  quizId      String       @map("quiz_id") @db.Uuid
+  /// Stable external key (e.g. "piramida-q1") used by clients and attempts.
+  key         String
+  type        QuestionType
+  prompt      String
+  explanation String?
+  imageUrl    String?      @map("image_url")
+  difficulty  Difficulty   @default(MEDIUM)
+  order       Int          @default(0)
+
+  quiz    Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options AnswerOption[]
+
+  @@unique([quizId, key])
+  @@map("questions")
+}
+
+model AnswerOption {
+  id         String  @id @default(uuid()) @db.Uuid
+  questionId String  @map("question_id") @db.Uuid
+  key        String
+  text       String
+  isCorrect  Boolean @default(false) @map("is_correct")
+  /// For matching/ordering questions.
+  matchKey   String? @map("match_key")
+  order      Int     @default(0)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, key])
+  @@map("answer_options")
+}
+
+model QuizAttempt {
+  id              String   @id @default(uuid()) @db.Uuid
+  quizId          String   @map("quiz_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  scorePercent    Int      @map("score_percent")
+  correctCount    Int      @map("correct_count")
+  total           Int
+  durationSeconds Int      @map("duration_seconds")
+  /// Submitted answers, as scored by the server.
+  answers         Json
+  xpAwarded       Int      @default(0) @map("xp_awarded")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  quiz        Quiz                   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submissions AssignmentSubmission[]
+
+  @@index([userId, createdAt])
+  @@index([quizId])
+  @@map("quiz_attempts")
+}
+
+// ---------- Progress & gamification ----------
+
+model StudentProgress {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  topicId     String         @map("topic_id") @db.Uuid
+  status      ProgressStatus @default(NOT_STARTED)
+  bestScore   Int            @default(0) @map("best_score")
+  completedAt DateTime?      @map("completed_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+  @@map("student_progress")
+}
+
+model Achievement {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  name        String
+  description String
+  icon        String
+  xpReward    Int      @default(0) @map("xp_reward")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  userId        String   @map("user_id") @db.Uuid
+  achievementId String   @map("achievement_id") @db.Uuid
+  earnedAt      DateTime @default(now()) @map("earned_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model FavoriteTopic {
+  userId    String   @map("user_id") @db.Uuid
+  topicId   String   @map("topic_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topicId])
+  @@map("favorite_topics")
+}
+
+// ---------- QR ----------
+
+model QRCode {
+  id           String    @id @default(uuid()) @db.Uuid
+  topicId      String    @map("topic_id") @db.Uuid
+  /// Short public code used in /q/<code> links (optional alternative to /t/<slug>).
+  code         String    @unique
+  isActive     Boolean   @default(true) @map("is_active")
+  /// When an admin replaces a code, the old one redirects to the new one.
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  label        String?
+  createdById  String?   @map("created_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at")
+  disabledAt   DateTime? @map("disabled_at")
+
+  topic      Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  replacedBy QRCode?       @relation("QrReplacement", fields: [replacedById], references: [id])
+  replaces   QRCode[]      @relation("QrReplacement")
+  createdBy  User?         @relation(fields: [createdById], references: [id])
+  scans      QRScanEvent[]
+
+  @@index([topicId])
+  @@map("qr_codes")
+}
+
+/// Anonymous scan analytics: no IP address, no user id, coarse device family only.
+model QRScanEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  qrCodeId     String   @map("qr_code_id") @db.Uuid
+  scannedAt    DateTime @default(now()) @map("scanned_at")
+  deviceFamily String?  @map("device_family")
+
+  qrCode QRCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+
+  @@index([qrCodeId, scannedAt])
+  @@map("qr_scan_events")
+}
+
+// ---------- Assignments ----------
+
+model Assignment {
+  id        String    @id @default(uuid()) @db.Uuid
+  classId   String    @map("class_id") @db.Uuid
+  topicId   String    @map("topic_id") @db.Uuid
+  teacherId String    @map("teacher_id") @db.Uuid
+  title     String
+  dueAt     DateTime? @map("due_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  class       SchoolClass            @relation(fields: [classId], references: [id])
+  topic       Topic                  @relation(fields: [topicId], references: [id])
+  teacher     TeacherProfile         @relation(fields: [teacherId], references: [id])
+  submissions AssignmentSubmission[]
+
+  @@index([classId])
+  @@map("assignments")
+}
+
+model AssignmentSubmission {
+  id            String   @id @default(uuid()) @db.Uuid
+  assignmentId  String   @map("assignment_id") @db.Uuid
+  studentId     String   @map("student_id") @db.Uuid
+  quizAttemptId String?  @map("quiz_attempt_id") @db.Uuid
+  submittedAt   DateTime @default(now()) @map("submitted_at")
+
+  assignment  Assignment   @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student     User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  quizAttempt QuizAttempt? @relation(fields: [quizAttemptId], references: [id])
+
+  @@unique([assignmentId, studentId])
+  @@map("assignment_submissions")
+}
+
+// ---------- Audit ----------
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

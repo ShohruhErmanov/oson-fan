@@ -1,0 +1,23 @@
+{
+  "name": "oson-fan",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OSON FAN — QR orqali ochiladigan 3D va AR ta'lim platformasi",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build:shared": "npm run build -w @osonfan/shared",
+    "dev:web": "npm run dev -w @osonfan/web",
+    "dev:api": "npm run build:shared && npm run start:dev -w @osonfan/api",
+    "build": "npm run build:shared && npm run build -w @osonfan/web && npm run build -w @osonfan/api",
+    "test": "npm run test -w @osonfan/shared && npm run test -w @osonfan/web && npm run build:shared && npm run test -w @osonfan/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "content:migrate": "node packages/shared/scripts/migrate-legacy.mjs",
+    "models:build": "npm run models:build -w @osonfan/web"
+  }
+}

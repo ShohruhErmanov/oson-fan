@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { AppRoutes } from './routes';
+import { renderAt } from '@/test/render';
+
+// WebGL is not available in jsdom; the lesson must still render around the viewer.
+vi.mock('@/features/viewer-3d/Viewer3D', () => ({
+  default: ({ topic }: { topic: { title: string } }) => <div data-testid="viewer">3D: {topic.title}</div>,
+}));
+
+describe('QR routing', () => {
+  it('opens the exact topic from a QR URL without login', async () => {
+    renderAt('/t/odam-yuragi?src=qr', <AppRoutes />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Odam Yuragining 4 Kamerali Tuzilishi' })).toBeInTheDocument();
+    expect(await screen.findByTestId('viewer')).toHaveTextContent('Odam Yuragining');
+    expect(screen.getByText('Tezkor bilim sinovi')).toBeInTheDocument();
+  });
+
+  it('redirects legacy QR links (?mavzu=N) to the same topic as the original app', async () => {
+    renderAt('/?mavzu=12', <AppRoutes />);
+    expect(await screen.findByRole('heading', { level: 1, name: /Suv \(H₂O\) Molekulasining/ })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/t/suv-molekulasi');
+  });
+
+  it('sends invalid legacy links to the home page', async () => {
+    renderAt('/?mavzu=999', <AppRoutes />);
+    expect(await screen.findByRole('heading', { level: 1, name: /Murakkab mavzular/ })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+  });
+
+  it('supports the /topic/:slug alias', async () => {
+    renderAt('/topic/piramida', <AppRoutes />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Muntazam To‘rtburchakli Piramida' })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/t/piramida');
+  });
+
+  it('shows a helpful 404 for unknown topics instead of crashing', async () => {
+    renderAt('/t/mavjud-emas', <AppRoutes />);
+    expect(await screen.findByText(/Bunday mavzu topilmadi/)).toBeInTheDocument();
+  });
+
+  it('lists all 20 topics on the home page', async () => {
+    renderAt('/', <AppRoutes />);
+    expect(await screen.findByRole('button', { name: /Barchasi\s*20/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/t/'))).toHaveLength(20);
+  });
+});

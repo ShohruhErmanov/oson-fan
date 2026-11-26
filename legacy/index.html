@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oson Fan — 3D va AR Interaktiv Platforma</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --accent: #059669;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.4rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.5px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.92;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 1.2rem auto;
+            padding: 0 1rem;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 0.9rem;
+        }
+        .filter-btn {
+            background: #e2e8f0;
+            border: none;
+            color: #334155;
+            padding: 0.48rem 1.05rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.42rem;
+            margin-bottom: 1.3rem;
+            justify-content: center;
+        }
+        .tab-btn {
+            background: var(--card);
+            border: 1.5px solid var(--secondary);
+            color: var(--secondary);
+            padding: 0.45rem 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        .main-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+        }
+        .top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .subject-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 0.25rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .topic-counter {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+        h2#topic-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .viewer-wrapper {
+            position: relative;
+            width: 100%;
+            height: 455px;
+            background: radial-gradient(circle, #f8fafc 0%, #cbd5e1 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            border: 1px solid #cbd5e1;
+        }
+        model-viewer, #net-canvas-container {
+            width: 100%;
+            height: 100%;
+        }
+        #net-canvas-container {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 5;
+        }
+        .ar-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0.7rem 1.35rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+        .ar-btn:hover {
+            background-color: #047857;
+        }
+        .hint-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(30, 58, 138, 0.85);
+            color: white;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+        .net-controls {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--secondary);
+            z-index: 12;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+        }
+        .net-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .net-btn:hover {
+            background: var(--primary);
+        }
+        .net-btn.active {
+            background: #d97706;
+        }
+        .net-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .net-slider-wrap input[type="range"] {
+            width: 90px;
+            cursor: pointer;
+            accent-color: var(--secondary);
+        }
+        .legend-box {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            z-index: 10;
+            max-width: 62%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .legend-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .viewer-wrapper {
+                height: 410px;
+            }
+            .legend-box {
+                max-width: 92%;
+                bottom: 62px;
+            }
+            .net-controls {
+                top: 46px;
+                right: 10px;
+                left: 10px;
+                justify-content: space-between;
+            }
+        }
+        .box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+        .box h3 {
+            color: var(--primary);
+            margin-bottom: 0.6rem;
+            font-size: 1.15rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.4rem;
+        }
+        .structure-list {
+            margin-top: 0.75rem;
+            padding: 0.75rem 0.95rem;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+        .structure-list ul {
+            margin-left: 1.2rem;
+            margin-top: 0.35rem;
+        }
+        .structure-list li {
+            margin-bottom: 0.3rem;
+        }
+        .fact-badge {
+            margin-top: 0.7rem;
+            background: #fefce8;
+            border: 1px solid #fef08a;
+            color: #854d0e;
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+        }
+        .formula-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--secondary);
+            padding: 0.75rem;
+            margin-top: 0.8rem;
+            font-weight: 600;
+            color: #1e3a8a;
+            border-radius: 4px;
+            font-size: 0.92rem;
+        }
+        .audio-panel {
+            margin-top: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .audio-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .audio-btn:hover {
+            background: #172554;
+        }
+        .audio-btn.playing {
+            background: #dc2626;
+        }
+        .audio-status {
+            font-size: 0.85rem;
+            color: #059669;
+            font-weight: 600;
+        }
+        .highlight-word {
+            background-color: #fde047;
+            color: #1e293b;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .quiz-option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .quiz-option:hover {
+            border-color: var(--secondary);
+            background: #eff6ff;
+        }
+        .quiz-option.correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #14532d;
+            font-weight: bold;
+        }
+        .quiz-option.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #7f1d1d;
+        }
+        #quiz-feedback {
+            margin-top: 0.7rem;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📚 OSON FAN</h1>
+    <p>3D va AR (To‘ldirilgan Reallik) asosidagi interaktiv ta’lim platformasi | Sayxunobod tumani, 23-maktab</p>
+</header>
+
+<div class="container">
+    <!-- 5 ta Fan bo'yicha filtr -->
+    <div class="filter-bar" id="subject-filters">
+        <button class="filter-btn active" onclick="filterByCategory('all', this)">🌐 Barchasi (20)</button>
+        <button class="filter-btn" onclick="filterByCategory('Geometriya', this)">📐 Geometriya (7)</button>
+        <button class="filter-btn" onclick="filterByCategory('Biologiya', this)">🧬 Biologiya (4)</button>
+        <button class="filter-btn" onclick="filterByCategory('Kimyo', this)">⚗️ Kimyo (5)</button>
+        <button class="filter-btn" onclick="filterByCategory('Fizika', this)">⚡ Fizika (3)</button>
+        <button class="filter-btn" onclick="filterByCategory('Geografiya', this)">🌍 Geografiya (1)</button>
+    </div>
+
+    <!-- Mavzular menyusi -->
+    <div class="tabs" id="topic-tabs"></div>
+
+    <!-- Asosiy oyna -->
+    <div class="main-card">
+        <div class="top-meta">
+            <span class="subject-badge" id="subject-name">Geometriya</span>
+            <span class="topic-counter" id="topic-counter">1 / 20</span>
+        </div>
+        <h2 id="topic-title">Mavzu nomi</h2>
+
+        <!-- 3D va AR ko'rish oynasi -->
+        <div class="viewer-wrapper">
+            <span class="hint-tag">🖱️ Sichqoncha yoki barmoq bilan 360° aylantiring</span>
+
+            <!-- Yoyilma (Net) animatsiyasi boshqaruvi -->
+            <div class="net-controls" id="net-controls">
+                <button class="net-btn" id="net-toggle-btn" onclick="toggleNetAnimation()">📐 Yoyish (Net)</button>
+                <div class="net-slider-wrap">
+                    <input type="range" id="net-slider" min="0" max="100" value="0" oninput="onNetSliderChange(this.value)">
+                    <span id="net-percent">0%</span>
+                </div>
+            </div>
+            
+            <!-- 3D model elementlari ko'rsatkichi -->
+            <div class="legend-box" id="legend-box">
+                <div class="legend-title">3D Model elementlari:</div>
+                <div class="legend-items" id="legend-items"></div>
+            </div>
+
+            <!-- Interaktiv Yoyilma (Net) uchun Three.js Canvas -->
+            <div id="net-canvas-container"></div>
+
+            <model-viewer id="ar-viewer"
+                src=""
+                alt="3D o'quv modeli"
+                ar
+                ar-modes="webxr scene-viewer quick-look"
+                camera-controls
+                auto-rotate
+                shadow-intensity="1"
+                environment-image="neutral">
+                <button slot="ar-button" class="ar-btn">
+                    📱 Partada ko‘rish (AR)
+                </button>
+            </model-viewer>
+        </div>
+
+        <div class="info-grid">
+            <!-- Tushuntirish va formula -->
+            <div class="box">
+                <h3>📖 Batafsil izoh va tuzilishi</h3>
+                <p id="topic-desc"></p>
+                
+                <!-- Elementlar / Tarkibiy qismlar ro'yxati -->
+                <div class="structure-list" id="topic-structure"></div>
+
+                <!-- Qiziqarli fakt / Qo'shimcha ma'lumot -->
+                <div class="fact-badge" id="topic-fact"></div>
+
+                <div class="formula-box" id="topic-formula"></div>
+
+                <div class="audio-panel">
+                    <button class="audio-btn" id="audio-btn" onclick="toggleAudioGuide()">🔊 Ovozli tushuntirish</button>
+                    <span class="audio-status" id="audio-status"></span>
+                </div>
+            </div>
+
+            <!-- Tezkor test -->
+            <div class="box">
+                <h3>🧠 Tezkor bilim sinovi</h3>
+                <p id="quiz-question" style="font-weight: 600; margin-bottom: 0.5rem;"></p>
+                <div id="quiz-options"></div>
+                <div id="quiz-feedback"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    «Raqamli avlod qizlari» tanlovi uchun maxsus ishlab chiqildi • OSON FAN • Sayxunobod 2026
+</footer>
+
+<script>
+    function createSegment(p1, p2, radius, colorHex) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const geom = new THREE.CylinderGeometry(radius, radius, len, 12);
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        return mesh;
+    }
+
+    function generateScienceGLB(type, callback) {
+        const scene = new THREE.Scene();
+
+        if (type === 'pyramid') {
+            const R = 1.15, H = 1.75;
+            const geom = new THREE.ConeGeometry(R, H, 4);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x2563eb, transparent: true, opacity: 0.45, roughness: 0.3 });
+            const pyramid = new THREE.Mesh(geom, mat);
+            pyramid.rotation.y = Math.PI / 4;
+            scene.add(pyramid);
+
+            const line = new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x0f172a }));
+            line.rotation.y = Math.PI / 4;
+            scene.add(line);
+
+            const aHalf = R * Math.cos(Math.PI / 4);
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, H / 2, 0), 0.025, 0xdc2626));
+            scene.add(createSegment(new THREE.Vector3(0, H / 2, 0), new THREE.Vector3(0, -H / 2, aHalf), 0.028, 0x16a34a));
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, -H / 2, aHalf), 0.022, 0xeab308));
+
+        } else if (type === 'truncated_pyramid') {
+            const R1 = 1.25, R2 = 0.65, H = 1.45;
+            const geom = new THREE.CylinderGeometry(R2, R1, H, 4);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.45, roughness: 0.3 });
+            const frustum = new THREE.Mesh(geom, mat);
+            frustum.rotation.y = Math.PI / 4;
+            scene.add(frustum);
+
+            const line = new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x0f172a }));
+            line.rotation.y = Math.PI / 4;
+            scene.add(line);
+
+            const a1 = R1 * Math.cos(Math.PI / 4);
+            const a2 = R2 * Math.cos(Math.PI / 4);
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, H / 2, 0), 0.025, 0xdc2626));
+            scene.add(createSegment(new THREE.Vector3(0, H / 2, a2), new THREE.Vector3(0, -H / 2, a1), 0.028, 0x16a34a));
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, -H / 2, a1), 0.022, 0xeab308));
+
+        } else if (type === 'cylinder') {
+            const R = 0.85, H = 1.75;
+            const geom = new THREE.CylinderGeometry(R, R, H, 36);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.45, roughness: 0.25 });
+            scene.add(new THREE.Mesh(geom, mat));
+
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+            [H / 2, -H / 2].forEach(yPos => {
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.018, 12, 48), ringMat);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = yPos;
+                scene.add(ring);
+            });
+
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, H / 2, 0), 0.024, 0xdc2626));
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(R, -H / 2, 0), 0.024, 0xeab308));
+            scene.add(createSegment(new THREE.Vector3(R, -H / 2, 0), new THREE.Vector3(R, H / 2, 0), 0.026, 0x16a34a));
+
+        } else if (type === 'cone') {
+            const R = 0.95, H = 1.8;
+            const geom = new THREE.ConeGeometry(R, H, 36);
+            const mat = new THREE.MeshStandardMaterial({ color: 0xd97706, transparent: true, opacity: 0.45, roughness: 0.25 });
+            scene.add(new THREE.Mesh(geom, mat));
+
+            const baseRing = new THREE.Mesh(new THREE.TorusGeometry(R, 0.018, 12, 48), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+            baseRing.rotation.x = Math.PI / 2;
+            baseRing.position.y = -H / 2;
+            scene.add(baseRing);
+
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, H / 2, 0), 0.024, 0xdc2626));
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(R, -H / 2, 0), 0.024, 0x1d4ed8));
+            scene.add(createSegment(new THREE.Vector3(0, H / 2, 0), new THREE.Vector3(R, -H / 2, 0), 0.026, 0x16a34a));
+
+        } else if (type === 'sphere') {
+            const R = 1.15;
+            const sGeom = new THREE.SphereGeometry(R, 32, 24);
+            const sMat = new THREE.MeshStandardMaterial({ color: 0x059669, transparent: true, opacity: 0.42, roughness: 0.2 });
+            scene.add(new THREE.Mesh(sGeom, sMat));
+
+            const ring1 = new THREE.Mesh(new THREE.TorusGeometry(R, 0.02, 16, 64), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
+            ring1.rotation.x = Math.PI / 2;
+            scene.add(ring1);
+
+            scene.add(createSegment(new THREE.Vector3(0, 0, 0), new THREE.Vector3(R, 0, 0), 0.026, 0xeab308));
+            scene.add(createSegment(new THREE.Vector3(0, -R, 0), new THREE.Vector3(0, R, 0), 0.022, 0xdc2626));
+
+        } else if (type === 'prism') {
+            // 6. Muntazam uchburchakli prizma
+            const R = 1.0, H = 1.75;
+            const geom = new THREE.CylinderGeometry(R, R, H, 3);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x0d9488, transparent: true, opacity: 0.45, roughness: 0.3 });
+            scene.add(new THREE.Mesh(geom, mat));
+            scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+
+            // Balandlik h (qizil)
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, 0), new THREE.Vector3(0, H / 2, 0), 0.025, 0xdc2626));
+            // Yon qirra (yashil)
+            scene.add(createSegment(new THREE.Vector3(0, -H / 2, R), new THREE.Vector3(0, H / 2, R), 0.028, 0x16a34a));
+            // Asos tomoni (sariq)
+            const x3 = R * Math.sin(Math.PI / 3);
+            const z3 = -R * Math.cos(Math.PI / 3);
+            scene.add(createSegment(new THREE.Vector3(-x3, -H / 2, z3), new THREE.Vector3(x3, -H / 2, z3), 0.025, 0xeab308));
+
+        } else if (type === 'parallelepiped') {
+            // 7. To'g'ri burchakli parallelepiped (a, b, c va diagonal d)
+            const a = 1.6, b = 1.25, c = 1.05;
+            const geom = new THREE.BoxGeometry(a, b, c);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, transparent: true, opacity: 0.42, roughness: 0.25 });
+            scene.add(new THREE.Mesh(geom, mat));
+            scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+
+            // Fazoviy diagonal d (qizil)
+            scene.add(createSegment(new THREE.Vector3(-a / 2, -b / 2, -c / 2), new THREE.Vector3(a / 2, b / 2, c / 2), 0.026, 0xdc2626));
+            // Asos diagonali (sariq)
+            scene.add(createSegment(new THREE.Vector3(-a / 2, -b / 2, -c / 2), new THREE.Vector3(a / 2, -b / 2, c / 2), 0.022, 0xeab308));
+            // Balandlik c (yashil)
+            scene.add(createSegment(new THREE.Vector3(a / 2, -b / 2, c / 2), new THREE.Vector3(a / 2, b / 2, c / 2), 0.026, 0x16a34a));
+
+        } else if (type === 'dna') {
+            const group = new THREE.Group();
+            const matBackbone = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.3 });
+            const matAdenine = new THREE.MeshStandardMaterial({ color: 0x16a34a });
+            const matThymine = new THREE.MeshStandardMaterial({ color: 0xeab308 });
+            const matGuanine = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+            const matCytosine = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+
+            let prevP1 = null, prevP2 = null;
+            for (let i = -9; i <= 9; i++) {
+                const y = i * 0.15;
+                const angle = i * 0.48;
+                const p1 = new THREE.Vector3(Math.cos(angle) * 0.72, y, Math.sin(angle) * 0.72);
+                const p2 = new THREE.Vector3(-Math.cos(angle) * 0.72, y, -Math.sin(angle) * 0.72);
+
+                const node1 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), matBackbone);
+                node1.position.copy(p1);
+                group.add(node1);
+
+                const node2 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), matBackbone);
+                node2.position.copy(p2);
+                group.add(node2);
+
+                if (prevP1 && prevP2) {
+                    group.add(createSegment(prevP1, p1, 0.035, 0x64748b));
+                    group.add(createSegment(prevP2, p2, 0.035, 0x64748b));
+                }
+                prevP1 = p1; prevP2 = p2;
+
+                const mid = new THREE.Vector3(0, y, 0);
+                const isAT = Math.abs(i) % 2 === 0;
+                group.add(createSegment(p1, mid, 0.038, isAT ? matAdenine.color.getHex() : matGuanine.color.getHex()));
+                group.add(createSegment(mid, p2, 0.038, isAT ? matThymine.color.getHex() : matCytosine.color.getHex()));
+            }
+            scene.add(group);
+
+        } else if (type === 'cell') {
+            const membrane = new THREE.Mesh(
+                new THREE.SphereGeometry(1.25, 32, 24),
+                new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.35, roughness: 0.2 })
+            );
+            scene.add(membrane);
+
+            const nucleus = new THREE.Mesh(
+                new THREE.SphereGeometry(0.45, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.3 })
+            );
+            scene.add(nucleus);
+
+            const mitoMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
+            [[0.65, 0.4, 0.3], [-0.7, -0.35, 0.4], [0.2, -0.75, -0.45], [-0.45, 0.6, -0.4]].forEach((p, idx) => {
+                const mito = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.28, 12), mitoMat);
+                mito.position.set(p[0], p[1], p[2]);
+                mito.rotation.set(idx, idx * 0.7, 0.5);
+                scene.add(mito);
+            });
+
+        } else if (type === 'plant_cell') {
+            // 10. O'simlik hujayrasi (qattiq sellyuloza qobig'i, vakuola, xloroplast, yadro)
+            const wallGeom = new THREE.BoxGeometry(2.1, 1.45, 1.45);
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x15803d, transparent: true, opacity: 0.32, roughness: 0.4 });
+            scene.add(new THREE.Mesh(wallGeom, wallMat));
+            scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeom), new THREE.LineBasicMaterial({ color: 0x14532d })));
+
+            // Markaziy yirik vakuola (moviy)
+            const vacuole = new THREE.Mesh(
+                new THREE.SphereGeometry(0.55, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+            );
+            vacuole.scale.set(1.35, 0.85, 0.85);
+            vacuole.position.set(-0.15, 0, 0);
+            scene.add(vacuole);
+
+            // Yadro (chetroqda joylashgan - binafsha)
+            const nucleus = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20), new THREE.MeshStandardMaterial({ color: 0x7c3aed }));
+            nucleus.position.set(0.68, 0.25, 0.2);
+            scene.add(nucleus);
+
+            // Xloroplastlar (yorqin yashil kapsulalar)
+            const chloroMat = new THREE.MeshStandardMaterial({ color: 0x22c55e });
+            [[0.65, -0.35, -0.3], [-0.72, 0.42, 0.35], [-0.68, -0.4, -0.32], [0.1, 0.5, -0.42], [0.2, -0.5, 0.4]].forEach((p, idx) => {
+                const ch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), chloroMat);
+                ch.scale.set(1.5, 0.8, 0.8);
+                ch.position.set(p[0], p[1], p[2]);
+                ch.rotation.y = idx;
+                scene.add(ch);
+            });
+
+        } else if (type === 'heart') {
+            // 11. Odam yuragi (3D sxematik modeli: chap/o'ng qism, aorta, o'pka arteriyasi)
+            const heartGroup = new THREE.Group();
+            // O'ng qism (venoz qon - ko'k)
+            const rightSide = new THREE.Mesh(
+                new THREE.SphereGeometry(0.75, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35 })
+            );
+            rightSide.scale.set(0.85, 1.25, 0.85);
+            rightSide.position.set(-0.32, -0.1, 0);
+            rightSide.rotation.z = -0.22;
+            heartGroup.add(rightSide);
+
+            // Chap qism (arterial qon - qizil)
+            const leftSide = new THREE.Mesh(
+                new THREE.SphereGeometry(0.82, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
+            );
+            leftSide.scale.set(0.9, 1.35, 0.9);
+            leftSide.position.set(0.32, -0.12, 0.05);
+            leftSide.rotation.z = 0.22;
+            heartGroup.add(leftSide);
+
+            // Aorta ravog'i (to'q qizil)
+            const aorta = new THREE.Mesh(
+                new THREE.TorusGeometry(0.45, 0.14, 16, 32, Math.PI * 1.15),
+                new THREE.MeshStandardMaterial({ color: 0x991b1b })
+            );
+            aorta.position.set(0.15, 0.82, 0);
+            heartGroup.add(aorta);
+
+            // Kovak vena va o'pka tomiri (to'q ko'k)
+            const vena = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.13, 0.13, 0.85, 16),
+                new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
+            );
+            vena.position.set(-0.48, 0.78, -0.1);
+            heartGroup.add(vena);
+
+            scene.add(heartGroup);
+
+        } else if (type === 'molecule_h2o') {
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 32), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.2 })));
+            const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 });
+            const halfAngle = (104.5 / 2) * (Math.PI / 180);
+            const dist = 1.15;
+
+            [-1, 1].forEach(dir => {
+                const hx = dir * Math.sin(halfAngle) * dist;
+                const hy = -Math.cos(halfAngle) * dist;
+                const hAtom = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), hMat);
+                hAtom.position.set(hx, hy, 0);
+                scene.add(hAtom);
+                scene.add(createSegment(new THREE.Vector3(0, 0, 0), new THREE.Vector3(hx, hy, 0), 0.065, 0x64748b));
+            });
+
+        } else if (type === 'molecule_ch4') {
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 })));
+            const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 });
+            const dirs = [
+                new THREE.Vector3(0, 1, 0),
+                new THREE.Vector3(0.9428, -0.3333, 0),
+                new THREE.Vector3(-0.4714, -0.3333, 0.8165),
+                new THREE.Vector3(-0.4714, -0.3333, -0.8165)
+            ];
+            const dist = 1.2;
+            dirs.forEach(d => {
+                const pos = d.clone().multiplyScalar(dist);
+                const hAtom = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 24), hMat);
+                hAtom.position.copy(pos);
+                scene.add(hAtom);
+                scene.add(createSegment(new THREE.Vector3(0, 0, 0), pos, 0.06, 0x64748b));
+            });
+
+        } else if (type === 'molecule_co2') {
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.48, 32, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b })));
+            const oMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+            [-1.25, 1.25].forEach(xPos => {
+                const oAtom = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), oMat);
+                oAtom.position.set(xPos, 0, 0);
+                scene.add(oAtom);
+                [-0.08, 0.08].forEach(zOff => {
+                    scene.add(createSegment(new THREE.Vector3(0, 0, zOff), new THREE.Vector3(xPos, 0, zOff), 0.045, 0x64748b));
+                });
+            });
+
+        } else if (type === 'nacl') {
+            // 15. Osh tuzi (NaCl) ionli kristall panjarasi (3x3x3 tugunlar)
+            const naMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.25 }); // Na+ (binafsha, kichik)
+            const clMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.25 }); // Cl- (yashil, katta)
+            const step = 0.72;
+
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -1; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const isNa = Math.abs(x + y + z) % 2 === 0;
+                        const ion = new THREE.Mesh(
+                            new THREE.SphereGeometry(isNa ? 0.16 : 0.24, 20, 20),
+                            isNa ? naMat : clMat
+                        );
+                        ion.position.set(x * step, y * step, z * step);
+                        scene.add(ion);
+
+                        if (x < 1) scene.add(createSegment(new THREE.Vector3(x * step, y * step, z * step), new THREE.Vector3((x + 1) * step, y * step, z * step), 0.018, 0x94a3b8));
+                        if (y < 1) scene.add(createSegment(new THREE.Vector3(x * step, y * step, z * step), new THREE.Vector3(x * step, (y + 1) * step, z * step), 0.018, 0x94a3b8));
+                        if (z < 1) scene.add(createSegment(new THREE.Vector3(x * step, y * step, z * step), new THREE.Vector3(x * step, y * step, (z + 1) * step), 0.018, 0x94a3b8));
+                    }
+                }
+            }
+
+        } else if (type === 'benzene') {
+            // 16. Benzol (C6H6) aromatik halqasi
+            const cMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+            const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+            const rC = 0.85, rH = 1.48;
+            const cPositions = [];
+
+            for (let i = 0; i < 6; i++) {
+                const ang = (i * Math.PI) / 3;
+                const cx = Math.cos(ang) * rC;
+                const cz = Math.sin(ang) * rC;
+                const cPos = new THREE.Vector3(cx, 0, cz);
+                cPositions.push(cPos);
+
+                const cAtom = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), cMat);
+                cAtom.position.copy(cPos);
+                scene.add(cAtom);
+
+                const hPos = new THREE.Vector3(Math.cos(ang) * rH, 0, Math.sin(ang) * rH);
+                const hAtom = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), hMat);
+                hAtom.position.copy(hPos);
+                scene.add(hAtom);
+
+                scene.add(createSegment(cPos, hPos, 0.04, 0x64748b));
+            }
+
+            for (let i = 0; i < 6; i++) {
+                const next = cPositions[(i + 1) % 6];
+                scene.add(createSegment(cPositions[i], next, 0.05, 0x475569));
+            }
+            // Ichki aromatik pi-halqa (ko'k)
+            const piRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.025, 12, 48), new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+            piRing.rotation.x = Math.PI / 2;
+            scene.add(piRing);
+
+        } else if (type === 'solar') {
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), new THREE.MeshBasicMaterial({ color: 0xf59e0b })));
+            [
+                { r: 0.85, size: 0.11, color: 0x3b82f6, angle: 0.5 },
+                { r: 1.25, size: 0.15, color: 0xef4444, angle: 2.3 },
+                { r: 1.65, size: 0.22, color: 0xd97706, angle: 4.1 }
+            ].forEach(p => {
+                const orbit = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.012, 8, 64), new THREE.MeshBasicMaterial({ color: 0x94a3b8 }));
+                orbit.rotation.x = Math.PI / 2;
+                scene.add(orbit);
+                const planet = new THREE.Mesh(new THREE.SphereGeometry(p.size, 24, 24), new THREE.MeshStandardMaterial({ color: p.color }));
+                planet.position.set(Math.cos(p.angle) * p.r, 0, Math.sin(p.angle) * p.r);
+                scene.add(planet);
+            });
+
+        } else if (type === 'atom') {
+            // 18. Atom tuzilishi (Rezerford-Bor modeli)
+            const pMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 }); // Proton (qizil)
+            const nMat = new THREE.MeshStandardMaterial({ color: 0x64748b }); // Neytron (kulrang)
+            const eMat = new THREE.MeshBasicMaterial({ color: 0x2563eb });    // Elektron (ko'k)
+
+            // Yadro nuklonlari
+            const nucOffsets = [
+                [0.12, 0.1, 0], [-0.12, -0.1, 0.05], [0, 0.12, -0.12],
+                [0.1, -0.12, -0.08], [-0.1, 0.08, 0.12], [0, -0.05, 0.14]
+            ];
+            nucOffsets.forEach((off, idx) => {
+                const nuc = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), idx % 2 === 0 ? pMat : nMat);
+                nuc.position.set(off[0], off[1], off[2]);
+                scene.add(nuc);
+            });
+
+            // 3 ta elektron orbitali
+            const tilts = [[0.5, 0.2, 0], [-0.5, 0.4, 0.3], [0.1, -0.6, -0.4]];
+            tilts.forEach((t, idx) => {
+                const orbitGroup = new THREE.Group();
+                orbitGroup.rotation.set(t[0], t[1], t[2]);
+                const r = 1.25;
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.014, 10, 64), new THREE.MeshBasicMaterial({ color: 0x94a3b8 }));
+                orbitGroup.add(ring);
+
+                const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), eMat);
+                e1.position.set(r * Math.cos(idx), r * Math.sin(idx), 0);
+                orbitGroup.add(e1);
+
+                const e2 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), eMat);
+                e2.position.set(-r * Math.cos(idx), -r * Math.sin(idx), 0);
+                orbitGroup.add(e2);
+
+                scene.add(orbitGroup);
+            });
+
+        } else if (type === 'magnet') {
+            // 19. Doimiy magnit va magnit maydon chiziqlari
+            // Shimoliy qutb N (ko'k)
+            const north = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
+            north.position.set(-0.475, 0, 0);
+            scene.add(north);
+
+            // Janubiy qutb S (qizil)
+            const south = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+            south.position.set(0.475, 0, 0);
+            scene.add(south);
+
+            // Magnit kuch chiziqlari (N dan S ga yo'nalgan halqalar)
+            const fieldMat = new THREE.MeshBasicMaterial({ color: 0x16a34a });
+            [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(rotX => {
+                const loop = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.015, 8, 48, Math.PI), fieldMat);
+                loop.scale.set(1.15, 0.75, 1);
+                loop.rotation.x = rotX;
+                scene.add(loop);
+            });
+
+        } else if (type === 'earth_layers') {
+            // 20. Geografiya: Yerning ichki tuzilishi (3/4 kesma ko'rinishida)
+            const phiLen = Math.PI * 1.5; // Chorak qismi kesib olingan
+
+            // 1. Ichki qattiq yadro (sariq-oq)
+            const innerCore = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 32, 24),
+                new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.2 })
+            );
+            scene.add(innerCore);
+
+            // 2. Tashqi suyuq yadro (to'q sariq)
+            const outerCore = new THREE.Mesh(
+                new THREE.SphereGeometry(0.75, 32, 24, 0, phiLen),
+                new THREE.MeshStandardMaterial({ color: 0xf97316, side: THREE.DoubleSide })
+            );
+            scene.add(outerCore);
+
+            // 3. Mantiya (qizil-jigarrang)
+            const mantle = new THREE.Mesh(
+                new THREE.SphereGeometry(1.18, 32, 24, 0, phiLen),
+                new THREE.MeshStandardMaterial({ color: 0xb91c1c, side: THREE.DoubleSide })
+            );
+            scene.add(mantle);
+
+            // 4. Yer po'stlog'i va okeanlar (ko'k-yashil)
+            const crust = new THREE.Mesh(
+                new THREE.SphereGeometry(1.32, 32, 24, 0, phiLen),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, side: THREE.DoubleSide, roughness: 0.4 })
+            );
+            scene.add(crust);
+
+            // Qit'a bo'lagi (yashil)
+            const land = new THREE.Mesh(
+                new THREE.SphereGeometry(1.33, 20, 16, 0.4, 1.4, 0.5, 1.1),
+                new THREE.MeshStandardMaterial({ color: 0x16a34a })
+            );
+            scene.add(land);
+        }
+
+        const exporter = new THREE.GLTFExporter();
+        exporter.parse(scene, function (result) {
+            const blob = new Blob([result], { type: 'model/gltf-binary' });
+            callback(URL.createObjectURL(blob));
+        }, { binary: true });
+    }
+
+    // ==========================================
+    // YOYILMA (NET) ANIMATSIYASI TIZIMI (Three.js)
+    // ==========================================
+    let netScene, netCamera, netRenderer, netControls, netAnimId;
+    let netPivots = [];
+    let netProgress = 0;
+    let netTarget = 0;
+    let isNetMode = false;
+
+    function initNetViewer(modelType) {
+        const container = document.getElementById('net-canvas-container');
+        container.innerHTML = '';
+        netPivots = [];
+
+        const width = container.clientWidth || 800;
+        const height = container.clientHeight || 455;
+
+        netScene = new THREE.Scene();
+        netCamera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        netCamera.position.set(0, 3.8, 4.8);
+
+        netRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        netRenderer.setSize(width, height);
+        netRenderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(netRenderer.domElement);
+
+        netControls = new THREE.OrbitControls(netCamera, netRenderer.domElement);
+        netControls.enableDamping = true;
+
+        netScene.add(new THREE.AmbientLight(0xffffff, 0.75));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+        dirLight.position.set(4, 8, 5);
+        netScene.add(dirLight);
+
+        const grid = new THREE.GridHelper(6, 12, 0x94a3b8, 0xcbd5e1);
+        grid.position.y = -0.75;
+        netScene.add(grid);
+
+        const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
+
+        if (modelType === 'pyramid') {
+            const a = 1.4, h = 1.45, r = a / 2;
+            const l = Math.sqrt(h * h + r * r);
+            const baseAngle = Math.atan2(h, r);
+            const baseY = -0.74;
+
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e40af, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+            const baseMesh = new THREE.Mesh(new THREE.PlaneGeometry(a, a), baseMat);
+            baseMesh.rotation.x = -Math.PI / 2;
+            baseMesh.position.y = baseY;
+            netScene.add(baseMesh);
+
+            const triShape = new THREE.Shape();
+            triShape.moveTo(-a / 2, 0); triShape.lineTo(a / 2, 0); triShape.lineTo(0, l); triShape.closePath();
+            const triGeom = new THREE.ShapeGeometry(triShape);
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+
+            [
+                { pos: [0, baseY, r], rotY: 0 },
+                { pos: [r, baseY, 0], rotY: Math.PI / 2 },
+                { pos: [0, baseY, -r], rotY: Math.PI },
+                { pos: [-r, baseY, 0], rotY: -Math.PI / 2 }
+            ].forEach(s => {
+                const holder = new THREE.Group();
+                holder.position.set(s.pos[0], s.pos[1], s.pos[2]);
+                holder.rotation.y = s.rotY;
+
+                const pivot = new THREE.Group();
+                const closedRotX = -(Math.PI / 2 - baseAngle);
+                const openRotX = Math.PI / 2;
+                pivot.rotation.x = closedRotX;
+
+                pivot.add(
+                    new THREE.Mesh(triGeom, sideMat),
+                    new THREE.LineSegments(new THREE.EdgesGeometry(triGeom), edgeMat),
+                    createSegment(new THREE.Vector3(0, 0, 0.005), new THREE.Vector3(0, l, 0.005), 0.018, 0x16a34a)
+                );
+                holder.add(pivot);
+                netScene.add(holder);
+                netPivots.push({ pivot, closedRotX, openRotX });
+            });
+
+        } else if (modelType === 'truncated_pyramid') {
+            const a1 = 1.5, a2 = 0.8, h = 1.2;
+            const dr = (a1 - a2) / 2;
+            const l = Math.sqrt(h * h + dr * dr);
+            const baseAngle = Math.atan2(h, dr);
+            const baseY = -0.74;
+
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x5b21b6, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+            const baseMesh = new THREE.Mesh(new THREE.PlaneGeometry(a1, a1), baseMat);
+            baseMesh.rotation.x = -Math.PI / 2;
+            baseMesh.position.y = baseY;
+            netScene.add(baseMesh);
+
+            const trapShape = new THREE.Shape();
+            trapShape.moveTo(-a1 / 2, 0); trapShape.lineTo(a1 / 2, 0); trapShape.lineTo(a2 / 2, l); trapShape.lineTo(-a2 / 2, l); trapShape.closePath();
+            const trapGeom = new THREE.ShapeGeometry(trapShape);
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+
+            [
+                { pos: [0, baseY, a1 / 2], rotY: 0, hasTop: true },
+                { pos: [a1 / 2, baseY, 0], rotY: Math.PI / 2, hasTop: false },
+                { pos: [0, baseY, -a1 / 2], rotY: Math.PI, hasTop: false },
+                { pos: [-a1 / 2, baseY, 0], rotY: -Math.PI / 2, hasTop: false }
+            ].forEach(s => {
+                const holder = new THREE.Group();
+                holder.position.set(s.pos[0], s.pos[1], s.pos[2]);
+                holder.rotation.y = s.rotY;
+
+                const pivot = new THREE.Group();
+                const closedRotX = -(Math.PI / 2 - baseAngle);
+                const openRotX = Math.PI / 2;
+                pivot.rotation.x = closedRotX;
+
+                pivot.add(
+                    new THREE.Mesh(trapGeom, sideMat),
+                    new THREE.LineSegments(new THREE.EdgesGeometry(trapGeom), edgeMat),
+                    createSegment(new THREE.Vector3(0, 0, 0.005), new THREE.Vector3(0, l, 0.005), 0.018, 0x16a34a)
+                );
+
+                if (s.hasTop) {
+                    const topPivot = new THREE.Group();
+                    topPivot.position.set(0, l, 0);
+                    const topClosedX = -(Math.PI - baseAngle);
+                    topPivot.rotation.x = topClosedX;
+
+                    const topShape = new THREE.Shape();
+                    topShape.moveTo(-a2 / 2, 0); topShape.lineTo(a2 / 2, 0); topShape.lineTo(a2 / 2, a2); topShape.lineTo(-a2 / 2, a2); topShape.closePath();
+                    const topGeom = new THREE.ShapeGeometry(topShape);
+                    topPivot.add(new THREE.Mesh(topGeom, baseMat), new THREE.LineSegments(new THREE.EdgesGeometry(topGeom), edgeMat));
+                    pivot.add(topPivot);
+                    netPivots.push({ pivot: topPivot, closedRotX: topClosedX, openRotX: 0 });
+                }
+
+                holder.add(pivot);
+                netScene.add(holder);
+                netPivots.push({ pivot, closedRotX, openRotX });
+            });
+
+        } else if (modelType === 'cylinder') {
+            const R = 0.65, H = 1.45, baseY = -0.74, segs = 28;
+            const segWidth = (2 * Math.PI * R) / segs;
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+            const capMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+
+            const centerHolder = new THREE.Group();
+            centerHolder.position.set(0, baseY + H / 2, -R);
+            netScene.add(centerHolder);
+            centerHolder.add(new THREE.Mesh(new THREE.PlaneGeometry(segWidth, H), sideMat));
+
+            const halfSegs = segs / 2;
+            const closedStepAngle = (2 * Math.PI) / segs;
+
+            [-1, 1].forEach(dir => {
+                let parentGroup = centerHolder;
+                for (let i = 0; i < halfSegs; i++) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(dir * (i === 0 ? segWidth / 2 : segWidth), 0, 0);
+                    pivot.rotation.y = dir * closedStepAngle;
+                    const strip = new THREE.Mesh(new THREE.PlaneGeometry(segWidth * 1.02, H), sideMat);
+                    strip.position.set(dir * (segWidth / 2), 0, 0);
+                    pivot.add(strip);
+                    parentGroup.add(pivot);
+                    netPivots.push({ pivot, axis: 'y', closedRot: dir * closedStepAngle, openRot: 0 });
+                    parentGroup = pivot;
+                }
+            });
+
+            const circleGeom = new THREE.CircleGeometry(R, 36);
+            const botPivot = new THREE.Group();
+            botPivot.position.set(0, -H / 2, 0);
+            botPivot.rotation.x = Math.PI / 2;
+            const botCircle = new THREE.Mesh(circleGeom, capMat);
+            botCircle.position.set(0, R, 0);
+            botPivot.add(botCircle);
+            centerHolder.add(botPivot);
+            netPivots.push({ pivot: botPivot, axis: 'x', closedRot: Math.PI / 2, openRot: Math.PI });
+
+            const topPivot = new THREE.Group();
+            topPivot.position.set(0, H / 2, 0);
+            topPivot.rotation.x = -Math.PI / 2;
+            const topCircle = new THREE.Mesh(circleGeom, capMat);
+            topCircle.position.set(0, -R, 0);
+            topPivot.add(topCircle);
+            centerHolder.add(topPivot);
+            netPivots.push({ pivot: topPivot, axis: 'x', closedRot: -Math.PI / 2, openRot: 0 });
+
+        } else if (modelType === 'cone') {
+            const R = 0.75, H = 1.55, L = Math.sqrt(R * R + H * H), baseY = -0.74, segs = 28;
+            const arcStep = (2 * Math.PI * R) / segs;
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0xd97706, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+            const capMat = new THREE.MeshStandardMaterial({ color: 0xb45309, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+
+            const secShape = new THREE.Shape();
+            secShape.moveTo(0, 0); secShape.lineTo(-arcStep / 2, -L); secShape.lineTo(arcStep / 2, -L); secShape.closePath();
+            const secGeom = new THREE.ShapeGeometry(secShape);
+
+            const apexHolder = new THREE.Group();
+            apexHolder.position.set(0, baseY + H, 0);
+            netScene.add(apexHolder);
+
+            const tiltAngle = Math.asin(R / L);
+            const centerPivot = new THREE.Group();
+            centerPivot.rotation.x = -tiltAngle;
+            centerPivot.add(new THREE.Mesh(secGeom, sideMat));
+            apexHolder.add(centerPivot);
+            netPivots.push({ pivot: centerPivot, axis: 'x', closedRot: -tiltAngle, openRot: -Math.PI / 2 + 0.15 });
+
+            const flatSectorStep = arcStep / L;
+            const closedConeStep = (2 * Math.PI) / segs;
+
+            [-1, 1].forEach(dir => {
+                let parentGrp = centerPivot;
+                for (let i = 0; i < segs / 2; i++) {
+                    const p = new THREE.Group();
+                    p.rotation.z = dir * (flatSectorStep / 2);
+                    const hinge = new THREE.Group();
+                    const foldClosed = dir * (closedConeStep - flatSectorStep) * 1.15;
+                    hinge.rotation.y = foldClosed;
+                    const inner = new THREE.Group();
+                    inner.rotation.z = dir * (flatSectorStep / 2);
+                    inner.add(new THREE.Mesh(secGeom, sideMat));
+                    hinge.add(inner);
+                    p.add(hinge);
+                    parentGrp.add(p);
+                    netPivots.push({ pivot: hinge, axis: 'y', closedRot: foldClosed, openRot: 0 });
+                    parentGrp = inner;
+                }
+            });
+
+            const basePivot = new THREE.Group();
+            basePivot.position.set(0, -L, 0);
+            const closedBaseX = -(Math.PI / 2 - tiltAngle);
+            basePivot.rotation.x = closedBaseX;
+            const baseCircle = new THREE.Mesh(new THREE.CircleGeometry(R, 36), capMat);
+            baseCircle.position.set(0, -R, 0);
+            basePivot.add(baseCircle);
+            centerPivot.add(basePivot);
+            netPivots.push({ pivot: basePivot, axis: 'x', closedRot: closedBaseX, openRot: 0 });
+
+        } else if (modelType === 'prism') {
+            // Muntazam uchburchakli prizma yoyilmasi
+            const a = 1.35, h = 1.45, baseY = -0.74;
+            const triH = (a * Math.sqrt(3)) / 2;
+            const rIn = triH / 3;
+
+            const triShape = new THREE.Shape();
+            triShape.moveTo(-a / 2, 0); triShape.lineTo(a / 2, 0); triShape.lineTo(0, triH); triShape.closePath();
+            const triGeom = new THREE.ShapeGeometry(triShape);
+
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+
+            // Pastki uchburchak asos
+            const botTri = new THREE.Mesh(triGeom, baseMat);
+            botTri.rotation.x = -Math.PI / 2;
+            botTri.position.set(0, baseY, rIn);
+            netScene.add(botTri);
+
+            const rectGeom = new THREE.PlaneGeometry(a, h);
+            const sides = [
+                { pos: [0, baseY, rIn], rotY: 0, hasTop: true },
+                { pos: [a / 4, baseY, rIn - triH / 2], rotY: (2 * Math.PI) / 3, hasTop: false },
+                { pos: [-a / 4, baseY, rIn - triH / 2], rotY: -(2 * Math.PI) / 3, hasTop: false }
+            ];
+
+            sides.forEach(s => {
+                const holder = new THREE.Group();
+                holder.position.set(s.pos[0], s.pos[1], s.pos[2]);
+                holder.rotation.y = s.rotY;
+
+                const pivot = new THREE.Group();
+                pivot.rotation.x = 0; // tik holat
+                const face = new THREE.Mesh(rectGeom, sideMat);
+                face.position.set(0, h / 2, 0);
+                const wire = new THREE.LineSegments(new THREE.EdgesGeometry(rectGeom), edgeMat);
+                wire.position.set(0, h / 2, 0);
+                pivot.add(face, wire);
+
+                if (s.hasTop) {
+                    const topPivot = new THREE.Group();
+                    topPivot.position.set(0, h, 0);
+                    topPivot.rotation.x = -Math.PI / 2;
+                    const topMesh = new THREE.Mesh(triGeom, baseMat);
+                    const topWire = new THREE.LineSegments(new THREE.EdgesGeometry(triGeom), edgeMat);
+                    topPivot.add(topMesh, topWire);
+                    pivot.add(topPivot);
+                    netPivots.push({ pivot: topPivot, closedRotX: -Math.PI / 2, openRotX: 0 });
+                }
+
+                holder.add(pivot);
+                netScene.add(holder);
+                netPivots.push({ pivot, closedRotX: 0, openRotX: Math.PI / 2 });
+            });
+
+        } else if (modelType === 'parallelepiped') {
+            // To'g'ri burchakli parallelepiped yoyilmasi (6 ta yoq)
+            const a = 1.35, b = 1.15, c = 0.95, baseY = -0.74;
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x3730a3, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x6366f1, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+
+            // Pastki asos (a x c)
+            const botMesh = new THREE.Mesh(new THREE.PlaneGeometry(a, c), baseMat);
+            botMesh.rotation.x = -Math.PI / 2;
+            botMesh.position.y = baseY;
+            netScene.add(botMesh);
+
+            const sides = [
+                { pos: [0, baseY, c / 2], rotY: 0, w: a, h: b, hasTop: true },
+                { pos: [0, baseY, -c / 2], rotY: Math.PI, w: a, h: b, hasTop: false },
+                { pos: [a / 2, baseY, 0], rotY: Math.PI / 2, w: c, h: b, hasTop: false },
+                { pos: [-a / 2, baseY, 0], rotY: -Math.PI / 2, w: c, h: b, hasTop: false }
+            ];
+
+            sides.forEach(s => {
+                const holder = new THREE.Group();
+                holder.position.set(s.pos[0], s.pos[1], s.pos[2]);
+                holder.rotation.y = s.rotY;
+
+                const pivot = new THREE.Group();
+                pivot.rotation.x = 0;
+                const rGeom = new THREE.PlaneGeometry(s.w, s.h);
+                const face = new THREE.Mesh(rGeom, sideMat);
+                face.position.set(0, s.h / 2, 0);
+                const wire = new THREE.LineSegments(new THREE.EdgesGeometry(rGeom), edgeMat);
+                wire.position.set(0, s.h / 2, 0);
+                pivot.add(face, wire);
+
+                if (s.hasTop) {
+                    const topPivot = new THREE.Group();
+                    topPivot.position.set(0, s.h, 0);
+                    topPivot.rotation.x = -Math.PI / 2;
+                    const tGeom = new THREE.PlaneGeometry(a, c);
+                    const tMesh = new THREE.Mesh(tGeom, baseMat);
+                    tMesh.position.set(0, c / 2, 0);
+                    const tWire = new THREE.LineSegments(new THREE.EdgesGeometry(tGeom), edgeMat);
+                    tWire.position.set(0, c / 2, 0);
+                    topPivot.add(tMesh, tWire);
+                    pivot.add(topPivot);
+                    netPivots.push({ pivot: topPivot, closedRotX: -Math.PI / 2, openRotX: 0 });
+                }
+
+                holder.add(pivot);
+                netScene.add(holder);
+                netPivots.push({ pivot, closedRotX: 0, openRotX: Math.PI / 2 });
+            });
+        }
+
+        function animateNetLoop() {
+            if (!isNetMode) return;
+            netAnimId = requestAnimationFrame(animateNetLoop);
+
+            if (Math.abs(netTarget - netProgress) > 0.001) {
+                netProgress += (netTarget - netProgress) * 0.1;
+                document.getElementById('net-slider').value = Math.round(netProgress * 100);
+                document.getElementById('net-percent').innerText = Math.round(netProgress * 100) + '%';
+                applyNetPose(netProgress);
+            }
+
+            netControls.update();
+            netRenderer.render(netScene, netCamera);
+        }
+        animateNetLoop();
+    }
+
+    function applyNetPose(t) {
+        netPivots.forEach(item => {
+            if (item.axis === 'y') {
+                item.pivot.rotation.y = item.closedRot + (item.openRot - item.closedRot) * t;
+            } else if (item.axis === 'x') {
+                item.pivot.rotation.x = item.closedRot + (item.openRot - item.closedRot) * t;
+            } else {
+                item.pivot.rotation.x = item.closedRotX + (item.openRotX - item.closedRotX) * t;
+            }
+        });
+    }
+
+    function toggleNetAnimation() {
+        const topic = topics[currentIndex];
+        if (!topic.hasNet) return;
+
+        const viewer = document.getElementById('ar-viewer');
+        const netContainer = document.getElementById('net-canvas-container');
+        const toggleBtn = document.getElementById('net-toggle-btn');
+
+        if (!isNetMode) {
+            isNetMode = true;
+            viewer.style.visibility = 'hidden';
+            netContainer.style.display = 'block';
+            netProgress = 0;
+            netTarget = 1;
+            initNetViewer(topic.modelType);
+            toggleBtn.classList.add('active');
+            toggleBtn.innerHTML = "🔄 Yig‘ish (3D)";
+        } else {
+            if (netTarget > 0.5) {
+                netTarget = 0;
+                toggleBtn.classList.remove('active');
+                toggleBtn.innerHTML = "📐 Yoyish (Net)";
+            } else {
+                netTarget = 1;
+                toggleBtn.classList.add('active');
+                toggleBtn.innerHTML = "🔄 Yig‘ish (3D)";
+            }
+        }
+    }
+
+    function onNetSliderChange(val) {
+        const topic = topics[currentIndex];
+        if (!topic.hasNet) return;
+
+        const t = val / 100;
+        document.getElementById('net-percent').innerText = val + '%';
+
+        if (!isNetMode) {
+            isNetMode = true;
+            document.getElementById('ar-viewer').style.visibility = 'hidden';
+            document.getElementById('net-canvas-container').style.display = 'block';
+            initNetViewer(topic.modelType);
+        }
+        netProgress = t;
+        netTarget = t;
+        applyNetPose(t);
+
+        const toggleBtn = document.getElementById('net-toggle-btn');
+        if (t > 0.5) {
+            toggleBtn.classList.add('active');
+            toggleBtn.innerHTML = "🔄 Yig‘ish (3D)";
+        } else {
+            toggleBtn.classList.remove('active');
+            toggleBtn.innerHTML = "📐 Yoyish (Net)";
+        }
+    }
+
+    function resetNetMode() {
+        isNetMode = false;
+        netProgress = 0;
+        netTarget = 0;
+        if (netAnimId) cancelAnimationFrame(netAnimId);
+        document.getElementById('net-canvas-container').style.display = 'none';
+        document.getElementById('ar-viewer').style.visibility = 'visible';
+        document.getElementById('net-slider').value = 0;
+        document.getElementById('net-percent').innerText = '0%';
+        const toggleBtn = document.getElementById('net-toggle-btn');
+        toggleBtn.classList.remove('active');
+        toggleBtn.innerHTML = "📐 Yoyish (Net)";
+    }
+
+    // ==========================================
+    // 20 TA MAVZU MA'LUMOTLAR BAZASI (5 TA FAN)
+    // ==========================================
+    const topics = [
+        // --- GEOMETRIYA (1-7) ---
+        {
+            id: 1,
+            category: "Geometriya",
+            subject: "Geometriya (10-sinf)",
+            shortName: "1. Piramida",
+            title: "Muntazam To‘rtburchakli Piramida",
+            modelType: "pyramid",
+            hasNet: true,
+            legend: [
+                { color: "#dc2626", label: "Balandlik (h)" },
+                { color: "#16a34a", label: "Apofema (l)" },
+                { color: "#eab308", label: "Asos apofemasi (r)" }
+            ],
+            desc: "Asosi muntazam ko‘pburchakdan, yon yoqlari esa teng yonli uchburchaklardan iborat fazoviy ko‘pyoq. Piramida balandligi (h), yon yoq balandligi — apofema (l) va asos apofemasi (r) o‘zaro to‘g‘ri burchakli uchburchak hosil qiladi.",
+            structureHtml: `<strong>Asosiy elementlari va yoyilmasi:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Balandlik (h):</b> Piramida uchidan asos tekisligiga tushirilgan perpendikulyar.</li>
+                    <li><b style="color:#16a34a">Apofema (l):</b> Muntazam piramida yon yog‘ining balandligi (l² = h² + r²).</li>
+                    <li><b style="color:#eab308">Asos apofemasi (r):</b> Asos markazidan asos tomonigacha bo‘lgan masofa (r = a/2).</li>
+                    <li><b>Yoyilmasi (Net):</b> 1 ta kvadrat asos va 4 ta teng yonli uchburchakdan iborat.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Misrdagi Xeops ehromi (piramidasi) dunyodagi eng mashhur muntazam to‘rtburchakli piramida bo‘lib, dastlabki balandligi 146,6 metrni tashkil etgan.",
+            formula: "V = (1/3) · S_asos · h   |   S_yon = (1/2) · P_asos · l   |   S_to‘la = S_asos + S_yon",
+            question: "Asosining perimetri 20 sm va apofemasi (l) 6 sm bo‘lgan muntazam piramidaning yon sirti yuzini toping.",
+            options: [
+                { text: "A) 60 sm²", correct: true },
+                { text: "B) 120 sm²", correct: false },
+                { text: "C) 40 sm²", correct: false }
+            ]
+        },
+        {
+            id: 2,
+            category: "Geometriya",
+            subject: "Geometriya (10-sinf)",
+            shortName: "2. Kesik piramida",
+            title: "Muntazam Kesik Piramida",
+            modelType: "truncated_pyramid",
+            hasNet: true,
+            legend: [
+                { color: "#dc2626", label: "Balandlik (h)" },
+                { color: "#16a34a", label: "Apofema (l)" },
+                { color: "#eab308", label: "Asos apofemasi (r₁)" }
+            ],
+            desc: "Piramidani asosiga parallel tekislik bilan kesish natijasida hosil bo‘lgan jism. Muntazam kesik piramidaning yon yoqlari o‘zaro teng bo‘lgan teng yonli trapetsiyalardan iborat.",
+            structureHtml: `<strong>Asosiy elementlari va yoyilmasi:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Balandlik (h):</b> Ikki parallel asos tekisliklari orasidagi eng qisqa masofa.</li>
+                    <li><b style="color:#16a34a">Apofema (l):</b> Yon yoq (teng yonli trapetsiya) ning balandligi.</li>
+                    <li><b>Yoyilmasi (Net):</b> 2 ta o‘xshash kvadrat asos (katta va kichik) hamda 4 ta teng yonli trapetsiya.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Qurilishda bino poydevorlari (fundamentlar) va me’moriy obelisklar yuqori mustahkamlikka ega bo‘lishi uchun kesik piramida shaklida loyihalanadi.",
+            formula: "V = (1/3)·h·(S₁ + √(S₁·S₂) + S₂)   |   S_yon = (1/2)·(P₁ + P₂)·l",
+            question: "Asoslarining perimetrlari 12 sm va 20 sm, apofemasi 4 sm bo‘lgan muntazam kesik piramidaning yon sirtini toping.",
+            options: [
+                { text: "A) 64 sm²", correct: true },
+                { text: "B) 128 sm²", correct: false },
+                { text: "C) 32 sm²", correct: false }
+            ]
+        },
+        {
+            id: 3,
+            category: "Geometriya",
+            subject: "Geometriya (11-sinf)",
+            shortName: "3. Silindr",
+            title: "To‘g‘ri Doiraviy Silindr",
+            modelType: "cylinder",
+            hasNet: true,
+            legend: [
+                { color: "#dc2626", label: "O‘q balandligi (h)" },
+                { color: "#16a34a", label: "Yasovchi (l)" },
+                { color: "#eab308", label: "Asos radiusi (R)" }
+            ],
+            desc: "To‘g‘ri to‘rtburchakni uning bir tomoni atrofida 360° aylantirishdan hosil bo‘lgan aylanish jismi. Silindr yoyilganda yon sirti tomonlari 2πR va h ga teng to‘g‘ri to‘rtburchakka aylanadi.",
+            structureHtml: `<strong>Asosiy elementlari va yoyilmasi:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Balandlik (h):</b> Ikki asos markazlarini tutashtiruvchi o‘q kesma.</li>
+                    <li><b style="color:#16a34a">Yasovchi (l):</b> Aylana nuqtalarini tutashtiruvchi yon sirt chizig‘i (l = h).</li>
+                    <li><b>Yoyilmasi (Net):</b> 2 ta teng doira asos va 1 ta to‘g‘ri to‘rtburchak (yon sirti).</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Avtomobil dvigatelidagi porshenlar harakatlanadigan kamera, gaz quvurlari va konserva idishlari silindr shaklida tayyorlanadi.",
+            formula: "V = π · R² · h   |   S_yon = 2 · π · R · h   |   S_to‘la = 2πR(R + h)",
+            question: "Asosining radiusi 2 sm va balandligi 5 sm bo‘lgan silindrning hajmini toping.",
+            options: [
+                { text: "A) 20π sm³", correct: true },
+                { text: "B) 10π sm³", correct: false },
+                { text: "C) 40π sm³", correct: false }
+            ]
+        },
+        {
+            id: 4,
+            category: "Geometriya",
+            subject: "Geometriya (11-sinf)",
+            shortName: "4. Konus",
+            title: "To‘g‘ri Doiraviy Konus",
+            modelType: "cone",
+            hasNet: true,
+            legend: [
+                { color: "#dc2626", label: "Balandlik (h)" },
+                { color: "#16a34a", label: "Yasovchi (l)" },
+                { color: "#1d4ed8", label: "Asos radiusi (R)" }
+            ],
+            desc: "To‘g‘ri burchakli uchburchakni katetlaridan biri atrofida aylantirishdan hosil bo‘lgan jism. Konus yoyilganda yon sirti radiusi l (yasovchi) ga teng doiraviy sektor hosil qiladi.",
+            structureHtml: `<strong>Asosiy elementlari va yoyilmasi:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Balandlik (h):</b> Konus uchidan asos markazigacha bo‘lgan masofa.</li>
+                    <li><b style="color:#16a34a">Yasovchi (l):</b> Konus uchini asos aylanasi bilan tutashtiruvchi kesma (l² = h² + R²).</li>
+                    <li><b>Yoyilmasi (Net):</b> 1 ta doira asos va 1 ta doiraviy sektor (yon sirti).</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Bir xil asos va bir xil balandlikka ega bo‘lgan konusning hajmi silindr hajmidan roppa-rosa 3 marta kichik bo‘ladi.",
+            formula: "V = (1/3) · π · R² · h   |   S_yon = π · R · l   |   l = √(h² + R²)",
+            question: "Asosining radiusi 3 sm va balandligi 4 sm bo‘lgan konusning yasovchisi (l) nechaga teng?",
+            options: [
+                { text: "A) 5 sm", correct: true },
+                { text: "B) 7 sm", correct: false },
+                { text: "C) 12 sm", correct: false }
+            ]
+        },
+        {
+            id: 5,
+            category: "Geometriya",
+            subject: "Geometriya (11-sinf)",
+            shortName: "5. Shar va Sfera",
+            title: "Aylanish Jismlari: Shar va Sfera",
+            modelType: "sphere",
+            hasNet: false,
+            legend: [
+                { color: "#eab308", label: "Radius (R)" },
+                { color: "#dc2626", label: "Diametr (D = 2R)" },
+                { color: "#1e3a8a", label: "Katta doira" }
+            ],
+            desc: "Yarim doirani diametri atrofida aylantirishdan hosil bo‘lgan jism. Sfera — sharning tashqi sirti, katta doira esa sharni teng ikkiga bo‘luvchi markaziy kesimdir.",
+            structureHtml: `<strong>Asosiy elementlari:</strong>
+                <ul>
+                    <li><b style="color:#eab308">Radius (R):</b> Shar markazidan sfera nuqtasigacha bo‘lgan masofa.</li>
+                    <li><b style="color:#dc2626">Diametr (D):</b> Markazdan o‘tuvchi eng katta vatar (D = 2R).</li>
+                    <li><b style="color:#1e3a8a">Katta doira:</b> Radiusi shar radiusiga teng bo‘lgan markaziy kesim (S = πR²).</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Bir xil hajmga ega bo‘lgan barcha geometrik jismlar ichida eng kichik sirt yuzasiga ega jism bu — shardir (shuning uchun yomg‘ir tomchilari shar shaklini oladi).",
+            formula: "V = (4/3) · π · R³   |   S_sfera = 4 · π · R²",
+            question: "Radiusi 3 sm bo‘lgan sferaning sirt yuzi nechaga teng?",
+            options: [
+                { text: "A) 36π sm²", correct: true },
+                { text: "B) 12π sm²", correct: false },
+                { text: "C) 9π sm²", correct: false }
+            ]
+        },
+        {
+            id: 6,
+            category: "Geometriya",
+            subject: "Geometriya (10-sinf)",
+            shortName: "6. Prizma",
+            title: "Muntazam Uchburchakli Prizma",
+            modelType: "prism",
+            hasNet: true,
+            legend: [
+                { color: "#dc2626", label: "Balandlik (h)" },
+                { color: "#16a34a", label: "Yon qirra (l)" },
+                { color: "#eab308", label: "Asos tomoni (a)" }
+            ],
+            desc: "Ikki asosi parallel tekisliklarda yotuvchi teng muntazam uchburchaklardan, yon yoqlari esa to‘g‘ri to‘rtburchaklardan iborat ko‘pyoq. To‘g‘ri prizmada yon qirra balandlikka teng.",
+            structureHtml: `<strong>Asosiy elementlari va yoyilmasi:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Balandlik (h):</b> Asos tekisliklari orasidagi masofa.</li>
+                    <li><b style="color:#16a34a">Yon qirra (l):</b> Yon yoqlarni tutashtiruvchi kesma (to‘g‘ri prizmada l = h).</li>
+                    <li><b>Yoyilmasi (Net):</b> 2 ta muntazam uchburchak asos va 3 ta to‘g‘ri to‘rtburchak yon yoq.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Fizikada shisha uchburchakli prizma orqali oq yorug‘lik o‘tkazilganda, u 7 xil kamalak ranglariga (spektrga) ajraladi.",
+            formula: "V = S_asos · h   |   S_yon = P_asos · h   |   S_asos = (a²√3)/4",
+            question: "Asosining perimetri 15 sm va balandligi 4 sm bo‘lgan to‘g‘ri prizmaning yon sirti yuzini toping.",
+            options: [
+                { text: "A) 60 sm²", correct: true },
+                { text: "B) 20 sm²", correct: false },
+                { text: "C) 30 sm²", correct: false }
+            ]
+        },
+        {
+            id: 7,
+            category: "Geometriya",
+            subject: "Geometriya (10-sinf)",
+            shortName: "7. Parallelepiped",
+            title: "To‘g‘ri Burchakli Parallelepiped",
+            modelType: "parallelepiped",
+            hasNet: true,
+            legend: [
+                { color: "#dc2626", label: "Fazoviy diagonal (d)" },
+                { color: "#16a34a", label: "Balandlik (c)" },
+                { color: "#eab308", label: "Asos diagonali" }
+            ],
+            desc: "Barcha 6 ta yog‘i to‘g‘ri to‘rtburchaklardan iborat to‘g‘ri prizma. Uning bitta uchidan chiquvchi uchta qirrasi (a, b, c) parallelepipedning o‘lchamlari deyiladi.",
+            structureHtml: `<strong>Asosiy elementlari va yoyilmasi:</strong>
+                <ul>
+                    <li><b>O‘lchamlari (a, b, c):</b> Uzunligi, eni va balandligi.</li>
+                    <li><b style="color:#dc2626">Fazoviy diagonal (d):</b> Qarama-qarshi uchlarni tutashtiruvchi kesma (d² = a² + b² + c²).</li>
+                    <li><b>Yoyilmasi (Net):</b> Juft-jufti bilan teng bo‘lgan 6 ta to‘g‘ri to‘rtburchak.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: G‘isht, gugurt qutisi, kitob va sinf xonamizning o‘zi to‘g‘ri burchakli parallelepiped shakliga eng yaqqol misoldir.",
+            formula: "V = a · b · c   |   S_to‘la = 2(ab + bc + ac)   |   d = √(a² + b² + c²)",
+            question: "O‘lchamlari 2 sm, 3 sm va 6 sm bo‘lgan to‘g‘ri burchakli parallelepipedning diagonalini toping.",
+            options: [
+                { text: "A) 7 sm", correct: true },
+                { text: "B) 11 sm", correct: false },
+                { text: "C) 36 sm", correct: false }
+            ]
+        },
+
+        // --- BIOLOGIYA (8-11) ---
+        {
+            id: 8,
+            category: "Biologiya",
+            subject: "Biologiya (9-sinf)",
+            shortName: "8. DNK spirali",
+            title: "DNK Qo‘sh Spirali va Kimyoviy Tarkibi",
+            modelType: "dna",
+            hasNet: false,
+            legend: [
+                { color: "#475569", label: "Shakar-fosfat zanjiri" },
+                { color: "#16a34a", label: "Adenin (A)" },
+                { color: "#eab308", label: "Timin (T)" },
+                { color: "#2563eb", label: "Guanin (G)" },
+                { color: "#dc2626", label: "Sitozin (C)" }
+            ],
+            desc: "Dezoksiribonuklein kislota (DNK) — tirik organizmlarning irsiy axborotini saqlovchi va nasldan-naslga o‘tkazuvchi biopolimer. Uning monomerlari nukleotidlar hisoblanadi.",
+            structureHtml: `<strong>DNK nimadan tashkil topgan?</strong>
+                <ul>
+                    <li><b>1. Azotli asoslar (4 xil):</b> Purinlar — <b style="color:#16a34a">Adenin (A)</b>, <b style="color:#2563eb">Guanin (G)</b>; Pirimidinlar — <b style="color:#eab308">Timin (T)</b>, <b style="color:#dc2626">Sitozin (C)</b>.</li>
+                    <li><b>2. Uglevod (pentoza):</b> 5 uglerodli <b>Dezoksiriboza</b> shakari.</li>
+                    <li><b>3. Fosfat kislota qoldig‘i (H₃PO₄):</b> Nukleotidlarni o‘zaro bog‘lab tashqi zanjirni hosil qiladi.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Insonning bitta hujayrasidagi DNK molekulasini to‘g‘ri chiziq qilib yoyib chiqilsa, uning uzunligi taxminan 2 metrga yetadi!",
+            formula: "Nukleotid = Azotli asos + Dezoksiriboza + Fosfat kislota  |  A=T, G≡C",
+            question: "DNK nukleotidi tarkibiga qaysi uglevod (shakar) kiradi?",
+            options: [
+                { text: "A) Dezoksiriboza", correct: true },
+                { text: "B) Riboza", correct: false },
+                { text: "C) Glyukoza", correct: false }
+            ]
+        },
+        {
+            id: 9,
+            category: "Biologiya",
+            subject: "Biologiya (7-sinf)",
+            shortName: "9. Hayvon hujayrasi",
+            title: "Eukariot Hayvon Hujayrasi Tuzilishi",
+            modelType: "cell",
+            hasNet: false,
+            legend: [
+                { color: "#10b981", label: "Plazmatik membrana" },
+                { color: "#7c3aed", label: "Yadro (DNK markazi)" },
+                { color: "#f97316", label: "Mitoxondriya (ATF)" }
+            ],
+            desc: "Hayvon hujayrasi tashqi tomondan yupqa plazmatik membrana bilan o‘ralgan bo‘lib, qattiq hujayra devoriga ega emas. Ichki muhiti sitoplazma bilan to‘lgan.",
+            structureHtml: `<strong>Asosiy qismlari:</strong>
+                <ul>
+                    <li><b style="color:#10b981">Membrana:</b> Hujayrani tashqi muhitdan ajratadi va moddalar almashinuvini boshqaradi.</li>
+                    <li><b style="color:#7c3aed">Yadro:</b> Irsiy axborot (xromosomalar) saqlanadigan boshqaruv markazi.</li>
+                    <li><b style="color:#f97316">Mitoxondriya:</b> Organik moddalarni parchalab, energiya (ATF) ishlab chiqaruvchi organoid.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Voyaga yetgan odam organizmida o‘rtacha 30–37 trillionta tirik hujayra mavjud bo‘lib, har soniyada millionlab yangi hujayralar hosil bo‘ladi.",
+            formula: "Hujayra = Plazmatik membrana + Sitoplazma + Yadro + Organoidlar",
+            question: "Hujayrani energiya (ATF) bilan ta’minlovchi organoid qaysi?",
+            options: [
+                { text: "A) Mitoxondriya", correct: true },
+                { text: "B) Ribosoma", correct: false },
+                { text: "C) Lizosoma", correct: false }
+            ]
+        },
+        {
+            id: 10,
+            category: "Biologiya",
+            subject: "Biologiya (6-sinf)",
+            shortName: "10. O‘simlik hujayrasi",
+            title: "O‘simlik Hujayrasining Fazoviy Tuzilishi",
+            modelType: "plant_cell",
+            hasNet: false,
+            legend: [
+                { color: "#15803d", label: "Sellyuloza qobig‘i" },
+                { color: "#38bdf8", label: "Markaziy vakuola" },
+                { color: "#22c55e", label: "Xloroplastlar" },
+                { color: "#7c3aed", label: "Yadro" }
+            ],
+            desc: "O‘simlik hujayrasi hayvon hujayrasidan uchta asosiy belgisi bilan farq qiladi: qalin sellyuloza hujayra devori, yashil plastidalar (xloroplastlar) va yirik markaziy vakuola.",
+            structureHtml: `<strong>O‘ziga xos tarkibiy qismlari:</strong>
+                <ul>
+                    <li><b style="color:#15803d">Hujayra devori:</b> Sellyulozadan iborat qattiq qobiq, hujayraga mustahkam shakl beradi.</li>
+                    <li><b style="color:#22c55e">Xloroplastlar:</b> Tarkibida yashil xlorofill bo‘lib, quyosh nuri yordamida <b>fotosintez</b>ni amalga oshiradi.</li>
+                    <li><b style="color:#38bdf8">Markaziy vakuola:</b> Hujayra shirasi bilan to‘lgan bo‘shliq, ichki bosimni (turgor) saqlaydi.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Yashil o‘simliklar xloroplastlardagi fotosintez jarayoni tufayli atmosferaga barcha tirik mavjudotlar nafas oladigan kislorodni chiqaradi.",
+            formula: "Fotosintez: 6CO₂ + 6H₂O + Quyosh nuri → C₆H₁₂O₆ (Glyukoza) + 6O₂↑",
+            question: "O‘simlik hujayrasida fotosintez jarayoni qaysi organoidda kechadi?",
+            options: [
+                { text: "A) Xloroplastda", correct: true },
+                { text: "B) Vakuolada", correct: false },
+                { text: "C) Ribosomada", correct: false }
+            ]
+        },
+        {
+            id: 11,
+            category: "Biologiya",
+            subject: "Biologiya (8-sinf)",
+            shortName: "11. Odam yuragi",
+            title: "Odam Yuragining 4 Kamerali Tuzilishi",
+            modelType: "heart",
+            hasNet: false,
+            legend: [
+                { color: "#dc2626", label: "Chap qism (Arterial qon)" },
+                { color: "#2563eb", label: "O‘ng qism (Venoz qon)" },
+                { color: "#991b1b", label: "Aorta ravog‘i" }
+            ],
+            desc: "Odam yuragi ko‘krak qafasida joylashgan mushakli nasos organ bo‘lib, to‘liq to‘siq bilan o‘ng va chap yarmiga bo‘lingan. U 2 ta bo‘lmacha va 2 ta qorinchadan iborat.",
+            structureHtml: `<strong>Yurak kameralari va tomirlari:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Chap bo‘lmacha va chap qorincha:</b> Kislorodga boy arterial qonni katta qon aylanish doirasiga (Aortaga) haydaydi.</li>
+                    <li><b style="color:#2563eb">O‘ng bo‘lmacha va o‘ng qorincha:</b> Karbonat angidridga boy venoz qonni o‘pkalarga (kichik doiraga) yuboradi.</li>
+                    <li><b>Klapankalar:</b> Qonning faqat bir yo‘nalishda (bo‘lmachadan qorinchaga) oqishini ta’minlaydi.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Inson yuragi sutkasiga o‘rtacha 100 000 marta qisqarib, bir kunda 7 000 litrdan ortiq qonni tomirlar bo‘ylab haydaydi.",
+            formula: "Yurak sikli (0.8 sek) = Bo‘lmachalar sistolasi (0.1s) + Qorinchalar sistolasi (0.3s) + Diastola (0.4s)",
+            question: "Odam yuragining qaysi qismidan katta qon aylanish doirasi (Aorta) boshlanadi?",
+            options: [
+                { text: "A) Chap qorinchadan", correct: true },
+                { text: "B) O‘ng qorinchadan", correct: false },
+                { text: "C) O‘ng bo‘lmachadan", correct: false }
+            ]
+        },
+
+        // --- KIMYO (12-16) ---
+        {
+            id: 12,
+            category: "Kimyo",
+            subject: "Kimyo (8-sinf)",
+            shortName: "12. Suv (H₂O)",
+            title: "Suv (H₂O) Molekulasining Fazoviy Tuzilishi",
+            modelType: "molecule_h2o",
+            hasNet: false,
+            legend: [
+                { color: "#dc2626", label: "Kislorod (O)" },
+                { color: "#f8fafc", label: "Vodorod (H)" },
+                { color: "#64748b", label: "Qutbli kovalent bog‘" }
+            ],
+            desc: "Suv molekulasi 1 ta kislorod va 2 ta vodorod atomidan iborat bo‘lib, kisloroddagi taqsimlanmagan ikkita elektron juftning itarishi hisobiga 104.5° burchakli shaklga ega.",
+            structureHtml: `<strong>Molekula tarkibi:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Kislorod atomi (1 ta):</b> Elektromanfiyligi yuqori bo‘lgani uchun manfiy qutb (δ⁻) hosil qiladi.</li>
+                    <li><b>Vodorod atomlari (2 ta):</b> Musbat qutbni (δ⁺) hosil qiladi, shu sababli suv kuchli qutbli erituvchidir.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Suv muzlaganda molekular orasidagi vodorod bog‘lar hisobiga hajmi 9% ga kengayadi, shuning uchun muz suv yuzasida cho‘kmasdan suzib yuradi.",
+            formula: "Formula: H₂O   |   Valent burchagi: 104.5°   |   Molyar massa: 18 g/mol",
+            question: "Suv molekulasidagi valent burchak necha gradusga teng?",
+            options: [
+                { text: "A) 104.5°", correct: true },
+                { text: "B) 180°", correct: false },
+                { text: "C) 90°", correct: false }
+            ]
+        },
+        {
+            id: 13,
+            category: "Kimyo",
+            subject: "Kimyo (9-sinf)",
+            shortName: "13. Metan (CH₄)",
+            title: "Metan (CH₄) Molekulasining Tetraedrik Tuzilishi",
+            modelType: "molecule_ch4",
+            hasNet: false,
+            legend: [
+                { color: "#1e293b", label: "Uglerod (C)" },
+                { color: "#f8fafc", label: "Vodorod (H)" }
+            ],
+            desc: "Alkanlar gomologik qatorining birinchi vakili — metan molekulasida uglerod atomi sp³ gibridlanish holatida bo‘lib, fazoda muntazam tetraedr shaklini hosil qiladi.",
+            structureHtml: `<strong>Molekula tarkibi:</strong>
+                <ul>
+                    <li><b>Uglerod atomi (1 ta):</b> Tetraedr markazida joylashgan (valentligi IV).</li>
+                    <li><b>Vodorod atomlari (4 ta):</b> Tetraedr uchlarida 109°28' burchak ostida simmetrik joylashgan.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Tabiiy gazning 85–95% qismini metan gazi tashkil etadi; u to‘liq yonganda ko‘p miqdorda issiqlik ajratib, karbonat angidrid va suv hosil qiladi.",
+            formula: "CH₄ + 2O₂ → CO₂ + 2H₂O + Q   |   Gibridlanish: sp³   |   Burchak: 109.5°",
+            question: "Metan molekulasidagi uglerod atomi qanday gibridlanish holatida bo‘ladi?",
+            options: [
+                { text: "A) sp³", correct: true },
+                { text: "B) sp²", correct: false },
+                { text: "C) sp", correct: false }
+            ]
+        },
+        {
+            id: 14,
+            category: "Kimyo",
+            subject: "Kimyo (8-sinf)",
+            shortName: "14. CO₂ gazi",
+            title: "Karbonat Angidrid (CO₂) Molekulasi",
+            modelType: "molecule_co2",
+            hasNet: false,
+            legend: [
+                { color: "#1e293b", label: "Uglerod (C)" },
+                { color: "#dc2626", label: "Kislorod (O)" },
+                { color: "#64748b", label: "Qo‘sh bog‘ (=)" }
+            ],
+            desc: "Uglerod (IV)-oksid molekulasida markaziy uglerod atomi (sp gibridlangan) ikkita kislorod atomi bilan qo‘sh kovalent bog‘ orqali birikib, 180° li chiziqli shakl hosil qiladi.",
+            structureHtml: `<strong>Molekula tarkibi:</strong>
+                <ul>
+                    <li><b>Uglerod (1 ta) va Kislorod (2 ta):</b> O‘zaro ikkita qo‘sh bog‘ (O=C=O) bilan bog‘langan.</li>
+                    <li><b>Qutbsiz molekula:</b> Simmetrik chiziqli bo‘lgani uchun dipol momenti nolga teng.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Qattiq holatdagi karbonat angidrid «quruq muz» deb ataladi; u -78.5°C da suyuqlanmasdan to‘g‘ridan-to‘g‘ri gazga aylanadi (sublimatsiya).",
+            formula: "Formula: O = C = O   |   Geometriyasi: Chiziqli (180°)   |   M = 44 g/mol",
+            question: "Karbonat angidrid (CO₂) molekulasining fazoviy shakli qanday?",
+            options: [
+                { text: "A) Chiziqli (180°)", correct: true },
+                { text: "B) Tetraedr (109.5°)", correct: false },
+                { text: "C) Burchakli (104.5°)", correct: false }
+            ]
+        },
+        {
+            id: 15,
+            category: "Kimyo",
+            subject: "Kimyo (8-sinf)",
+            shortName: "15. Osh tuzi (NaCl)",
+            title: "Osh Tuzi (NaCl) Ionli Kristall Panjarasi",
+            modelType: "nacl",
+            hasNet: false,
+            legend: [
+                { color: "#7c3aed", label: "Natriy kationi (Na⁺)" },
+                { color: "#16a34a", label: "Xlor anioni (Cl⁻)" }
+            ],
+            desc: "Natriy xlorid (osh tuzi) ionli bog‘lanishga ega modda bo‘lib, qattiq holatda musbat Na⁺ va manfiy Cl⁻ ionlari navbatma-navbat joylashgan kubik kristall panjarani hosil qiladi.",
+            structureHtml: `<strong>Kristall panjara tuzilishi:</strong>
+                <ul>
+                    <li><b style="color:#7c3aed">Na⁺ ionlari:</b> Radiusi kichikroq musbat zaryadli kationlar.</li>
+                    <li><b style="color:#16a34a">Cl⁻ ionlari:</b> Radiusi kattaroq manfiy zaryadli anionlar.</li>
+                    <li><b>Koordinatsion soni:</b> Har bir Na⁺ ioni 6 ta Cl⁻ ioni bilan, har bir Cl⁻ esa 6 ta Na⁺ ioni bilan o‘ralgan.</li>
+                </ul>`,
+            fact: "💡 Amaliy fakt: Ionli kristall panjara juda mustahkam bo‘lgani uchun osh tuzi faqat 801°C yuqori haroratda suyuqlanadi va suvda eriganda elektr tokini yaxshi o‘tkazadi.",
+            formula: "2Na + Cl₂ → 2NaCl   |   Bog‘lanish turi: Ionli   |   Suyuqlanish t°: 801°C",
+            question: "Osh tuzi (NaCl) kristall panjarasida har bir Na⁺ ioni nechta Cl⁻ ioni bilan o‘ralgan?",
+            options: [
+                { text: "A) 6 ta", correct: true },
+                { text: "B) 4 ta", correct: false },
+                { text: "C) 2 ta", correct: false }
+            ]
+        },
+        {
+            id: 16,
+            category: "Kimyo",
+            subject: "Kimyo (10-sinf)",
+            shortName: "16. Benzol (C₆H₆)",
+            title: "Benzol (C₆H₆) Aromatik Halqasi",
+            modelType: "benzene",
+            hasNet: false,
+            legend: [
+                { color: "#1e293b", label: "Uglerod (C)" },
+                { color: "#f8fafc", label: "Vodorod (H)" },
+                { color: "#2563eb", label: "Umumiy π-elektron halqasi" }
+            ],
+            desc: "Benzol — aromatik uglevodorodlarning (arenlarning) eng oddiy vakili. Undagi barcha 6 ta uglerod atomi sp² gibridlangan bo‘lib, bitta tekislikda muntazam oltiburchak hosil qiladi.",
+            structureHtml: `<strong>Molekula tuzilishi:</strong>
+                <ul>
+                    <li><b>Oltiburchakli halqa:</b> C–C bog‘ uzunliklari bir xil (0.140 nm) va bog‘ burchaklari 120° ga teng.</li>
+                    <li><b style="color:#2563eb">Aromatik π-tizim:</b> 6 ta p-elektron barcha uglerod atomlari orasida teng taqsimlanib, yagona halqali elektron bulut hosil qiladi.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Benzolning halqali tuzilishini 1865-yilda nemis kimyogari Avgust Kekule kashf etgan bo‘lib, u ko‘plab dori vositalari va polimerlar olishda asosiy xomashyo hisoblanadi.",
+            formula: "Formula: C₆H₆   |   Gibridlanish: sp²   |   Bog‘ uzunligi: 0.140 nm",
+            question: "Benzol molekulasidagi uglerod atomlari orasidagi valent burchak necha gradus?",
+            options: [
+                { text: "A) 120°", correct: true },
+                { text: "B) 109.5°", correct: false },
+                { text: "C) 180°", correct: false }
+            ]
+        },
+
+        // --- FIZIKA (17-19) ---
+        {
+            id: 17,
+            category: "Fizika",
+            subject: "Fizika (9-sinf)",
+            shortName: "17. Quyosh sistemasi",
+            title: "Quyosh Sistemasi va Sayyoralar Harakati",
+            modelType: "solar",
+            hasNet: false,
+            legend: [
+                { color: "#f59e0b", label: "Quyosh (Yulduz)" },
+                { color: "#3b82f6", label: "Ichki sayyoralar" },
+                { color: "#d97706", label: "Tashqi gigantlar" }
+            ],
+            desc: "Sayyoralar Quyosh atrofida ellips shaklidagi orbitalar bo‘ylab butun olam tortishish kuchi ta’sirida harakatlanadi. Quyoshga yaqin sayyoralar tezroq aylanadi.",
+            structureHtml: `<strong>Tarkibiy qismlari:</strong>
+                <ul>
+                    <li><b style="color:#f59e0b">Quyosh:</b> Sistema markazidagi yulduz (butun sistema massasining 99.86% qismi).</li>
+                    <li><b>Yer guruhi sayyoralari:</b> Merkuriy, Venera, Yer, Mars.</li>
+                    <li><b>Gigant sayyoralar:</b> Yupiter, Saturn, Uran, Neptun.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Quyoshdan chiqqan yorug‘lik nuri Yergacha 8 daqiqa 20 soniyada yetib keladi.",
+            formula: "Butun olam tortishish qonuni: F = G · (m₁ · m₂) / r²",
+            question: "Quyosh sistemasidagi Quyoshga eng yaqin sayyora qaysi?",
+            options: [
+                { text: "A) Merkuriy", correct: true },
+                { text: "B) Venera", correct: false },
+                { text: "C) Mars", correct: false }
+            ]
+        },
+        {
+            id: 18,
+            category: "Fizika",
+            subject: "Fizika (9-sinf)",
+            shortName: "18. Atom tuzilishi",
+            title: "Atomning Planetar (Rezerford-Bor) Modeli",
+            modelType: "atom",
+            hasNet: false,
+            legend: [
+                { color: "#dc2626", label: "Proton (p⁺)" },
+                { color: "#64748b", label: "Neytron (n⁰)" },
+                { color: "#2563eb", label: "Elektron (e⁻)" }
+            ],
+            desc: "Atom markazida musbat zaryadli yadro va uning atrofida ruxsat etilgan orbitallar bo‘ylab harakatlanuvchi manfiy zaryadli elektronlardan tashkil topgan.",
+            structureHtml: `<strong>Atom tarkibiy qismlari:</strong>
+                <ul>
+                    <li><b style="color:#dc2626">Protonlar (p⁺):</b> Yadro tarkibidagi musbat zaryadli zarralar (tartib raqamiga teng).</li>
+                    <li><b style="color:#64748b">Neytronlar (n⁰):</b> Yadro tarkibidagi elektr neytral zarralar.</li>
+                    <li><b style="color:#2563eb">Elektronlar (e⁻):</b> Yadro atrofida aylanuvchi manfiy zarralar.</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Atomning deyarli barcha massasi (99.9%) uning markazidagi yadroda to‘plangan bo‘lib, yadro atomning o‘zidan 100 000 marta kichikdir.",
+            formula: "Massa soni: A = Z (protonlar) + N (neytronlar)",
+            question: "Atom yadrosi qaysi elementar zarralardan tashkil topgan?",
+            options: [
+                { text: "A) Proton va neytronlardan", correct: true },
+                { text: "B) Elektron va protonlardan", correct: false },
+                { text: "C) Faqat elektronlardan", correct: false }
+            ]
+        },
+        {
+            id: 19,
+            category: "Fizika",
+            subject: "Fizika (8-sinf)",
+            shortName: "19. Magnit maydoni",
+            title: "Doimiy Magnit va Magnit Maydon Chiziqlari",
+            modelType: "magnet",
+            hasNet: false,
+            legend: [
+                { color: "#2563eb", label: "Shimoliy qutb (N)" },
+                { color: "#dc2626", label: "Janubiy qutb (S)" },
+                { color: "#16a34a", label: "Magnit kuch chiziqlari" }
+            ],
+            desc: "Har qanday magnit ikkita qutbga ega: Shimoliy (N) va Janubiy (S). Magnit maydon kuch chiziqlari magnit tashqarisida Shimoliy qutbdan chiqib, Janubiy qutbga kiradi.",
+            structureHtml: `<strong>Magnit maydon xususiyatlari:</strong>
+                <ul>
+                    <li><b style="color:#2563eb">Shimoliy qutb (N):</b> Kuch chiziqlari chiqadigan qutb.</li>
+                    <li><b style="color:#dc2626">Janubiy qutb (S):</b> Kuch chiziqlari kiradigan qutb.</li>
+                    <li><b>Qutblar o‘zaro ta’siri:</b> Bir xil qutblar itarishadi (N↔N), har xil qutblar tortishadi (N→←S).</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Magnitni necha bo‘lakka bo‘lmang, har bir kichik bo‘lakda baribir ikkita qutb (N va S) saqlanib qoladi — bir qutbli magnit tabiatda mavjud emas.",
+            formula: "Amper kuchi: F = B · I · l · sin(α)",
+            question: "Magnit tashqarisida magnit maydon kuch chiziqlari qaysi yo‘nalishda bo‘ladi?",
+            options: [
+                { text: "A) Shimoliy qutbdan (N) Janubiy qutbga (S)", correct: true },
+                { text: "B) Janubiy qutbdan (S) Shimoliy qutbga (N)", correct: false },
+                { text: "C) Magnit markazidan chetga", correct: false }
+            ]
+        },
+
+        // --- GEOGRAFIYA (20) ---
+        {
+            id: 20,
+            category: "Geografiya",
+            subject: "Geografiya (6-sinf)",
+            shortName: "20. Yer tuzilishi",
+            title: "Yer Sayyorasining Ichki Qatlamlari",
+            modelType: "earth_layers",
+            hasNet: false,
+            legend: [
+                { color: "#0284c7", label: "Yer po‘stlog‘i (5–70 km)" },
+                { color: "#b91c1c", label: "Mantiya (2900 km gacha)" },
+                { color: "#f97316", label: "Tashqi suyuq yadro" },
+                { color: "#fef08a", label: "Ichki qattiq yadro" }
+            ],
+            desc: "Yer shari markazidan yuzasigacha zichligi va harorati turlicha bo‘lgan konsentrik qatlamlardan iborat. Chuqurlashgan sari harorat va bosim keskin ortib boradi.",
+            structureHtml: `<strong>Yerning asosiy qatlamlari:</strong>
+                <ul>
+                    <li><b style="color:#0284c7">1. Yer po‘stlog‘i:</b> Eng yupqa tashqi qattiq qobiq (okean ostida 5–10 km, materiklarda 35–70 km).</li>
+                    <li><b style="color:#b91c1c">2. Mantiya:</b> Yer hajmining 80% dan ortig‘ini egallovchi qatlam (2900 km chuqurlikkacha, t° ~2000°C).</li>
+                    <li><b style="color:#f97316">3. Tashqi yadro:</b> Suyuq holatdagi temir va nikeldan iborat (Yer magnit maydonini hosil qiladi).</li>
+                    <li><b style="color:#ca8a04">4. Ichki yadro:</b> Ulkan bosim ostida qattiq holatda turuvchi temir-nikel markazi (t° ~5500°C).</li>
+                </ul>`,
+            fact: "💡 Qiziqarli fakt: Insoniyat qazigan eng chuqur quduq (Kola o‘ta chuqur qudug‘i) bor-yo‘g‘i 12.2 km chuqurlikka yetgan — bu Yer radiusining (6371 km) 0.2% qismigina xolos!",
+            formula: "Yerning o‘rtacha radiusi: R = 6 371 km   |   Geotermik pog‘ona: har 33 m da +1°C",
+            question: "Yer hajmining eng katta (80% dan ortiq) qismini qaysi ichki qatlam tashkil etadi?",
+            options: [
+                { text: "A) Mantiya", correct: true },
+                { text: "B) Yer po‘stlog‘i", correct: false },
+                { text: "C) Ichki yadro", correct: false }
+            ]
+        }
+    ];
+
+    let currentIndex = 0;
+    let currentCategory = 'all';
+    const modelCache = {};
+    let isReading = false;
+    let readingTimer = null;
+
+    function renderTabs() {
+        const tabsContainer = document.getElementById('topic-tabs');
+        tabsContainer.innerHTML = '';
+        topics.forEach((topic, index) => {
+            if (currentCategory === 'all' || topic.category === currentCategory) {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (index === currentIndex ? ' active' : '');
+                btn.innerText = topic.shortName;
+                btn.onclick = () => selectTopic(index);
+                tabsContainer.appendChild(btn);
+            }
+        });
+    }
+
+    function filterByCategory(cat, btnElem) {
+        currentCategory = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btnElem.classList.add('active');
+
+        const firstMatch = topics.findIndex(t => cat === 'all' || t.category === cat);
+        if (firstMatch !== -1) {
+            selectTopic(firstMatch);
+        }
+    }
+
+    function initApp() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const mParam = urlParams.get('mavzu');
+        if (mParam && !isNaN(mParam) && mParam >= 1 && mParam <= topics.length) {
+            selectTopic(parseInt(mParam) - 1);
+        } else {
+            selectTopic(0);
+        }
+    }
+
+    function selectTopic(index) {
+        stopAudioGuide();
+        resetNetMode();
+        currentIndex = index;
+        const topic = topics[index];
+        renderTabs();
+
+        document.getElementById('subject-name').innerText = topic.subject;
+        document.getElementById('topic-counter').innerText = `Mavzu: ${index + 1} / ${topics.length}`;
+        document.getElementById('topic-title').innerText = topic.title;
+        document.getElementById('topic-desc').innerText = topic.desc;
+        document.getElementById('topic-structure').innerHTML = topic.structureHtml || '';
+        document.getElementById('topic-fact').innerText = topic.fact || '';
+        document.getElementById('topic-formula').innerText = topic.formula;
+
+        const netControls = document.getElementById('net-controls');
+        netControls.style.display = topic.hasNet ? 'flex' : 'none';
+
+        const legendItems = document.getElementById('legend-items');
+        legendItems.innerHTML = '';
+        if (topic.legend) {
+            topic.legend.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'legend-item';
+                div.innerHTML = `<span class="color-dot" style="background:${item.color}"></span><span>${item.label}</span>`;
+                legendItems.appendChild(div);
+            });
+        }
+
+        const viewer = document.getElementById('ar-viewer');
+        if (modelCache[topic.modelType]) {
+            viewer.setAttribute('src', modelCache[topic.modelType]);
+        } else {
+            generateScienceGLB(topic.modelType, (blobUrl) => {
+                modelCache[topic.modelType] = blobUrl;
+                viewer.setAttribute('src', blobUrl);
+            });
+        }
+
+        document.getElementById('quiz-question').innerText = topic.question;
+        const optionsDiv = document.getElementById('quiz-options');
+        const feedbackDiv = document.getElementById('quiz-feedback');
+        optionsDiv.innerHTML = '';
+        feedbackDiv.innerText = '';
+
+        topic.options.forEach(opt => {
+            const optBtn = document.createElement('button');
+            optBtn.className = 'quiz-option';
+            optBtn.innerText = opt.text;
+            optBtn.onclick = () => checkAnswer(optBtn, opt.correct);
+            optionsDiv.appendChild(optBtn);
+        });
+    }
+
+    function checkAnswer(btn, isCorrect) {
+        const allBtns = document.querySelectorAll('.quiz-option');
+        allBtns.forEach(b => b.disabled = true);
+        const feedbackDiv = document.getElementById('quiz-feedback');
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            feedbackDiv.style.color = '#15803d';
+            feedbackDiv.innerText = "✅ Barakalla! Javobingiz to‘g‘ri.";
+        } else {
+            btn.classList.add('wrong');
+            feedbackDiv.style.color = '#b91c1c';
+            feedbackDiv.innerText = "❌ Noto‘g‘ri. 3D modelga yana bir bor e’tibor bering!";
+        }
+    }
+
+    function toggleAudioGuide() {
+        if (isReading) {
+            stopAudioGuide();
+            return;
+        }
+
+        const topic = topics[currentIndex];
+        const descEl = document.getElementById('topic-desc');
+        const btn = document.getElementById('audio-btn');
+        const statusEl = document.getElementById('audio-status');
+
+        const fullText = topic.title + ". " + topic.desc;
+        const words = topic.desc.split(' ');
+        isReading = true;
+        btn.classList.add('playing');
+        btn.innerHTML = "⏹ To‘xtatish";
+        statusEl.innerText = "🎙️ O‘qilmoqda...";
+
+        let wordIdx = 0;
+        readingTimer = setInterval(() => {
+            if (wordIdx < words.length) {
+                descEl.innerHTML = words.map((w, i) => i === wordIdx ? `<span class="highlight-word">${w}</span>` : w).join(' ');
+                wordIdx++;
+            } else {
+                stopAudioGuide();
+            }
+        }, 380);
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(fullText);
+            const voices = window.speechSynthesis.getVoices();
+            const uzVoice = voices.find(v => v.lang.includes('uz'));
+            const trVoice = voices.find(v => v.lang.includes('tr'));
+            
+            if (uzVoice) {
+                utterance.voice = uzVoice;
+                utterance.lang = 'uz-UZ';
+            } else if (trVoice) {
+                utterance.voice = trVoice;
+                utterance.lang = 'tr-TR';
+            } else {
+                utterance.lang = 'ru-RU';
+            }
+            
+            utterance.rate = 0.92;
+            utterance.pitch = 1.05;
+            utterance.onend = () => stopAudioGuide();
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function stopAudioGuide() {
+        isReading = false;
+        if (readingTimer) {
+            clearInterval(readingTimer);
+            readingTimer = null;
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        const descEl = document.getElementById('topic-desc');
+        if (topics[currentIndex]) {
+            descEl.innerText = topics[currentIndex].desc;
+        }
+        const btn = document.getElementById('audio-btn');
+        if (btn) {
+            btn.classList.remove('playing');
+            btn.innerHTML = "🔊 Ovozli tushuntirish";
+        }
+        const statusEl = document.getElementById('audio-status');
+        if (statusEl) statusEl.innerText = "";
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    initApp();
+</script>
+
+</body>
+</html>
