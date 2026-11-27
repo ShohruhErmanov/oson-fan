@@ -10,3 +10,7 @@ Thumbs.db
 *.log
 .vite/
 .claude/settings.local.json
+
+# Third-party source assets (see assets-src/README.md); only optimised outputs are committed
+assets-src/*
+!assets-src/README.md

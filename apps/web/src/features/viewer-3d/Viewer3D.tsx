@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Bounds, OrbitControls, useBounds, useGLTF, useProgress } from '@react-three/drei';
+import { Bounds, Environment, Lightformer, OrbitControls, useBounds, useGLTF, useProgress } from '@react-three/drei';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type { Topic } from '@osonfan/shared';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,11 @@ import { ViewerErrorBoundary } from './ViewerErrorBoundary';
 import { ViewerToolbar } from './ViewerToolbar';
 import { useViewerStore } from './viewerStore';
 import type { ModelType } from './procedural/generators';
+import { useActiveModel } from './variants';
+
+// Realistic models are Draco-compressed; the decoder is served from our own origin (public/draco),
+// never from a third-party CDN.
+useGLTF.setDecoderPath('/draco/');
 
 function hasWebGL(): boolean {
   try {
@@ -75,6 +80,8 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
   const mode = useViewerStore((s) => s.mode);
   const autoRotate = useViewerStore((s) => s.autoRotate);
   const select = useViewerStore((s) => s.select);
+  const setVariant = useViewerStore((s) => s.setVariant);
+  const { options, active } = useActiveModel(topic);
   const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
 
   useEffect(() => {
@@ -88,7 +95,7 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
     else void containerRef.current?.requestFullscreen?.();
   }, []);
 
-  const ar = <ArButton slug={topic.slug} title={topic.title} modelUrl={topic.model.url} />;
+  const ar = <ArButton slug={topic.slug} title={topic.title} modelUrl={active.url} />;
 
   return (
     <div
@@ -107,7 +114,7 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
               title="3D modelni yuklab bo‘lmadi"
               message="Internet aloqasini tekshiring. Darsni davom ettirishingiz mumkin — matn va test ishlayveradi."
               onRetry={() => {
-                useGLTF.clear(topic.model.url);
+                useGLTF.clear(active.url);
                 retry();
               }}
             />
@@ -121,16 +128,23 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
             onPointerMissed={(e) => e.type === 'click' && select(null)}
             aria-label={`${topic.title} — interaktiv 3D model`}
           >
-            <ambientLight intensity={0.85} />
-            <directionalLight position={[4, 8, 5]} intensity={1.3} />
+            <ambientLight intensity={0.5} />
+            <directionalLight position={[4, 8, 5]} intensity={1.2} />
             <directionalLight position={[-4, -2, -3]} intensity={0.35} />
+            {/* Studio reflections for glossy (clear-coated) surfaces, rendered locally from light panels: no HDR download. */}
+            <Environment resolution={128} frames={1}>
+              <Lightformer form="rect" intensity={2.2} position={[0, 4, 3]} scale={[8, 3, 1]} />
+              <Lightformer form="rect" intensity={1.2} position={[-5, 1, -2]} rotation-y={Math.PI / 2} scale={[6, 3, 1]} />
+              <Lightformer form="rect" intensity={0.9} position={[5, 0, 1]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
+              <Lightformer form="circle" intensity={0.6} position={[0, -4, 0]} rotation-x={Math.PI / 2} scale={4} />
+            </Environment>
             <Suspense fallback={null}>
               <Bounds fit clip observe margin={1.25}>
                 <FitOnRequest />
-                {mode === 'net' && topic.model.hasNet ? (
+                {mode === 'net' && topic.model.hasNet && active.schematic ? (
                   <NetScene type={topic.model.type as ModelType} />
                 ) : (
-                  <ModelScene url={topic.model.url} components={topic.components} />
+                  <ModelScene url={active.url} components={topic.components} />
                 )}
               </Bounds>
             </Suspense>
@@ -142,8 +156,11 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
 
       {webgl && (
         <ViewerToolbar
-          hasNet={topic.model.hasNet}
-          explodable={topic.model.explodable}
+          hasNet={topic.model.hasNet && active.schematic}
+          explodable={active.explodable}
+          variants={options}
+          activeVariantId={active.id}
+          onSelectVariant={setVariant}
           components={topic.components}
           isFullscreen={isFullscreen}
           canFullscreen={canFullscreen}

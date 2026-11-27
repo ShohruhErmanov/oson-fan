@@ -90,7 +90,6 @@ export function prepareModel(source: THREE.Object3D): PreparedModel {
 }
 
 const WHITE = new THREE.Color(0xffffff);
-const HIGHLIGHT = new THREE.Color(0x3b74f2);
 
 export interface VisualState {
   selectedId: string | null;
@@ -119,8 +118,11 @@ export function applyVisualState(model: PreparedModel, s: VisualState): void {
     mat.depthWrite = opacity >= 0.99;
 
     if (m.base.emissive && mat.emissive) {
-      mat.emissive.copy(isSelected ? HIGHLIGHT : isHovered ? m.base.color : m.base.emissive);
-      mat.emissiveIntensity = isSelected ? 0.45 : isHovered ? 0.35 : 1;
+      // Selected parts glow in their own colour (a red chamber stays red); the rest fade out.
+      mat.emissive.copy(isSelected || isHovered ? m.base.color : m.base.emissive);
+      // Textured (realistic) materials get a lighter tint so the surface detail stays visible.
+      const tint = mat.map ? 0.5 : 1;
+      mat.emissiveIntensity = isSelected ? 0.45 * tint : isHovered ? 0.35 * tint : 1;
     } else if (mat.color) {
       mat.color.copy(m.base.color);
       if (isSelected || isHovered) mat.color.lerp(WHITE, 0.25);

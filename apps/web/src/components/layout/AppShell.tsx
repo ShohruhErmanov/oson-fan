@@ -52,7 +52,12 @@ export function AppShell() {
       <footer className="no-print border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-ink-500 sm:flex-row sm:items-center sm:justify-between">
           <p>OSON FAN — 3D va AR asosidagi interaktiv ta’lim platformasi</p>
-          <p>Sayxunobod tumani, 23-maktab · «Raqamli avlod qizlari» tanlovi uchun ishlab chiqilgan</p>
+          <p>
+            Sayxunobod tumani, 23-maktab · «Raqamli avlod qizlari» tanlovi uchun ishlab chiqilgan ·{' '}
+            <Link to="/mualliflar" className="underline hover:text-ink-900">
+              Mualliflar va manbalar
+            </Link>
+          </p>
         </div>
       </footer>
     </div>

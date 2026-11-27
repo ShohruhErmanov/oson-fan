@@ -44,4 +44,10 @@ describe('QR routing', () => {
     expect(await screen.findByRole('button', { name: /Barchasi\s*20/ })).toBeInTheDocument();
     expect(screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/t/'))).toHaveLength(20);
   });
+
+  it('lists third-party model credits on /mualliflar', async () => {
+    renderAt('/mualliflar', <AppRoutes />);
+    expect(await screen.findByRole('heading', { name: 'Mualliflar va manbalar' })).toBeInTheDocument();
+    expect(screen.getAllByText(/NASA/).length).toBeGreaterThan(0);
+  });
 });

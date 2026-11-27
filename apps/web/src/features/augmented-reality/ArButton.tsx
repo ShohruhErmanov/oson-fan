@@ -39,6 +39,9 @@ export function ArButton({ slug, title, modelUrl }: Props) {
       setState('loading');
       try {
         await import('@google/model-viewer');
+        // Realistic models are Draco-compressed: decode with our own copy, not model-viewer's CDN default.
+        const mvClass = customElements.get('model-viewer') as unknown as { dracoDecoderLocation?: string } | undefined;
+        if (mvClass) mvClass.dracoDecoderLocation = new URL('/draco/', window.location.href).href;
         if (alive) setState('ready');
       } catch {
         if (alive) setState('unsupported');

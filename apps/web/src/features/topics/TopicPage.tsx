@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { useTopic } from '@/services/content';
 import { useProgressStore } from '@/stores/progressStore';
 import { NotFoundPage } from '@/app/NotFoundPage';
+import { ModelCredits } from '@/features/viewer-3d/ModelCredits';
 import { AudioGuide, HighlightedText } from './AudioGuide';
 
 // Three.js is ~600 KB: load it only on lesson pages.
@@ -189,6 +190,7 @@ export function TopicPage() {
               <Viewer3D key={topic.slug} topic={topic} />
             </Suspense>
           </div>
+          <ModelCredits topic={topic} />
           <Explanation topic={topic} />
         </div>
         <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">

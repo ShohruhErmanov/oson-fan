@@ -13,7 +13,8 @@ export default defineConfig({
       '@osonfan/shared': fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url)),
     },
   },
-  server: { port: 5173, host: true },
+  // PORT lets the dev server move when 5173 is taken by another project.
+  server: { port: Number(process.env.PORT) || 5173, host: true },
   preview: { port: 4173, host: true },
   build: {
     target: 'es2020',

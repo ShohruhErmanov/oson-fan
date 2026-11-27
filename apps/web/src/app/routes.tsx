@@ -6,6 +6,7 @@ import { SubjectPage } from '@/features/subjects/SubjectPage';
 import { TopicPage } from '@/features/topics/TopicPage';
 import { QrSheetPage } from '@/features/qr-codes/QrSheetPage';
 import { ProgressPage } from '@/features/student/ProgressPage';
+import { CreditsPage } from '@/features/credits/CreditsPage';
 import { NotFoundPage } from './NotFoundPage';
 
 /**
@@ -38,6 +39,7 @@ export function AppRoutes() {
         <Route path="topic/:slug" element={<TopicAlias />} />
         <Route path="qr" element={<QrSheetPage />} />
         <Route path="natijalarim" element={<ProgressPage />} />
+        <Route path="mualliflar" element={<CreditsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

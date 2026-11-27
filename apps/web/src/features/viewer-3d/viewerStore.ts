@@ -11,6 +11,8 @@ interface ViewerState {
   labels: boolean;
   autoRotate: boolean;
   mode: ViewerMode;
+  /** Chosen model variant (realistic id or "sxema"); null = the topic default. */
+  variantId: string | null;
   /** Target unfold amount 0..1; the scene animates towards it. */
   netTarget: number;
   /** Incremented to ask the scene to re-fit the camera. */
@@ -23,6 +25,7 @@ interface ViewerState {
   toggleLabels: () => void;
   toggleAutoRotate: () => void;
   setMode: (m: ViewerMode) => void;
+  setVariant: (id: string) => void;
   setNetTarget: (v: number) => void;
   resetCamera: () => void;
   resetForTopic: () => void;
@@ -40,6 +43,7 @@ const initial = () => ({
   labels: false,
   autoRotate: !prefersReducedMotion(),
   mode: 'model' as ViewerMode,
+  variantId: null as string | null,
   netTarget: 0,
 });
 
@@ -54,6 +58,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   toggleLabels: () => set((s) => ({ labels: !s.labels })),
   toggleAutoRotate: () => set((s) => ({ autoRotate: !s.autoRotate })),
   setMode: (mode) => set((s) => ({ mode, netTarget: mode === 'net' ? 1 : 0, selectedId: null, explodeOpen: false, explode: 0, fitToken: s.fitToken + 1 })),
+  setVariant: (variantId) => set((s) => ({ variantId, mode: 'model', netTarget: 0, selectedId: null, hoveredId: null, explodeOpen: false, explode: 0, fitToken: s.fitToken + 1 })),
   setNetTarget: (v) => set({ netTarget: Math.min(1, Math.max(0, v)) }),
   resetCamera: () => set((s) => ({ fitToken: s.fitToken + 1 })),
   resetForTopic: () => set((s) => ({ ...initial(), fitToken: s.fitToken + 1 })),

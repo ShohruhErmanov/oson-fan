@@ -18,6 +18,7 @@
     "test": "npm run test -w @osonfan/shared && npm run test -w @osonfan/web && npm run build:shared && npm run test -w @osonfan/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "content:migrate": "node packages/shared/scripts/migrate-legacy.mjs",
-    "models:build": "npm run models:build -w @osonfan/web"
+    "models:build": "npm run models:build -w @osonfan/web",
+    "models:realistic": "npm run models:realistic -w @osonfan/web --"
   }
 }

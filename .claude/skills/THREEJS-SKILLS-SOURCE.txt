@@ -1,0 +1,1 @@
+Source: https://github.com/CloudAI-X/threejs-skills @ 0e181866f095b5f06d005133876e926515390d95 (MIT). Reviewed 2026-11-27: markdown only, no scripts.

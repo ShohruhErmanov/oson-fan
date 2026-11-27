@@ -29,6 +29,7 @@ Web: http://localhost:8080 · API docs (non-production): http://localhost:3000/a
 | `npm run build` | builds shared, web, api |
 | `npm run models:build` | regenerates `apps/web/public/models/*.glb` from the procedural generators |
 | `npm run content:migrate` | re-extracts the 20 topics from `legacy/index.html` |
+| `npm run models:realistic` | builds realistic model variants from `assets-src/` (see [assets-src/README.md](assets-src/README.md)) into `apps/web/public/models/real/` |
 
 ## Layout
 `legacy/` original app (untouched) · `packages/shared` content, schemas, quiz logic · `apps/web` React app · `apps/api` NestJS API · `docs/` audit, requirements, architecture, schema, roadmap, decisions.
