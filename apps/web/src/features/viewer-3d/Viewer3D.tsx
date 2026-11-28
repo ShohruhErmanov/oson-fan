@@ -4,7 +4,6 @@ import { Bounds, Environment, Lightformer, OrbitControls, useBounds, useGLTF, us
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type { Topic } from '@osonfan/shared';
 import { Button } from '@/components/ui/button';
-import { ArButton } from '@/features/augmented-reality/ArButton';
 import { ModelScene } from './ModelScene';
 import { NetScene } from './NetScene';
 import { ViewerErrorBoundary } from './ViewerErrorBoundary';
@@ -95,8 +94,6 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
     else void containerRef.current?.requestFullscreen?.();
   }, []);
 
-  const ar = <ArButton slug={topic.slug} title={topic.title} modelUrl={active.url} />;
-
   return (
     <div
       ref={containerRef}
@@ -165,10 +162,8 @@ export default function Viewer3D({ topic }: { topic: Topic }) {
           isFullscreen={isFullscreen}
           canFullscreen={canFullscreen}
           onToggleFullscreen={toggleFullscreen}
-          arSlot={ar}
         />
       )}
-      {!webgl && <div className="absolute bottom-3 right-3 z-10">{ar}</div>}
     </div>
   );
 }

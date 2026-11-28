@@ -5,7 +5,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { QrImage } from '@/features/qr-codes/QrImage';
 import { topicUrl } from '@/lib/utils';
 import { absoluteModelUrl, detectArSupport, isAndroid, isIOS, type ArSupport } from './arSupport';
-import { startDeskPlacement, type DeskPlacement, type DeskState } from './deskPlacement';
+import type { DeskPlacement, DeskState } from './deskPlacement';
 import type { ModelViewerElement } from './model-viewer.d';
 
 interface Props {
@@ -168,6 +168,8 @@ function ArLauncher({ slug, title, modelUrl }: Props) {
         if (mounted.current) setDeskState(null);
       }, { once: true });
       setDeskState('loading');
+      const { startDeskPlacement } = await import('./deskPlacement');
+      if (!mounted.current || sessionRef.current !== session) return;
       deskRef.current = startDeskPlacement(session, url, setDeskState, () => {
         void session?.end().catch(() => {});
         webxrFailed();

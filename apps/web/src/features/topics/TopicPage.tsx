@@ -5,6 +5,8 @@ import { getSubjectBySlug, getTopicsBySubject, type Topic } from '@osonfan/share
 import { Badge, ColorDot } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArButton } from '@/features/augmented-reality/ArButton';
+import { useActiveModel } from '@/features/viewer-3d/variants';
 import { QuizCard } from '@/features/quizzes/QuizCard';
 import { QrDialogButton } from '@/features/qr-codes/QrDialog';
 import { useViewerStore } from '@/features/viewer-3d/viewerStore';
@@ -17,6 +19,11 @@ import { AudioGuide, HighlightedText } from './AudioGuide';
 
 // Three.js is ~600 KB: load it only on lesson pages.
 const Viewer3D = lazy(() => import('@/features/viewer-3d/Viewer3D'));
+
+function TopicArAction({ topic }: { topic: Topic }) {
+  const { active } = useActiveModel(topic);
+  return <ArButton key={topic.slug} slug={topic.slug} title={topic.title} modelUrl={active.url} />;
+}
 
 function ViewerSkeleton() {
   return <div className="grid h-full place-items-center text-sm text-ink-500">3D ko‘rinish tayyorlanmoqda…</div>;
@@ -190,7 +197,8 @@ export function TopicPage() {
             {topic.model.hasNet && <Badge variant="outline">Yoyilma animatsiyasi</Badge>}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <TopicArAction topic={topic} />
           <Button variant="secondary" size="sm" onClick={() => toggleFavorite(topic.slug)} aria-pressed={isFav}>
             <Star className={cn(isFav && 'fill-amber-400 text-amber-500')} />
             {isFav ? 'Saqlangan' : 'Saqlash'}

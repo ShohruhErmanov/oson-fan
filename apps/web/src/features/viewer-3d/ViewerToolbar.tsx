@@ -53,7 +53,6 @@ interface Props {
   isFullscreen: boolean;
   canFullscreen: boolean;
   onToggleFullscreen: () => void;
-  arSlot: ReactNode;
   variants: ModelOption[];
   activeVariantId: string;
   onSelectVariant: (id: string) => void;
@@ -66,7 +65,6 @@ export function ViewerToolbar({
   isFullscreen,
   canFullscreen,
   onToggleFullscreen,
-  arSlot,
   variants,
   activeVariantId,
   onSelectVariant,
@@ -191,7 +189,7 @@ export function ViewerToolbar({
         )}
       </div>
 
-      {/* Bottom: contextual controls + AR */}
+      {/* Bottom: contextual controls */}
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-end justify-between gap-2">
         <div className="pointer-events-auto flex min-w-0 flex-col gap-2">
           {!isModel && (
@@ -244,7 +242,6 @@ export function ViewerToolbar({
             </div>
           )}
         </div>
-        <div className="pointer-events-auto">{arSlot}</div>
       </div>
     </>
   );

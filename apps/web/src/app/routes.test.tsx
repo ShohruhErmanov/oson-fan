@@ -1,3 +1,4 @@
+import { TOPICS } from '@osonfan/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { AppRoutes } from './routes';
@@ -58,5 +59,15 @@ describe('QR routing', () => {
     renderAt('/mualliflar', <AppRoutes />);
     expect(await screen.findByRole('heading', { name: 'Mualliflar va manbalar' })).toBeInTheDocument();
     expect(screen.getAllByText(/NASA/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Topic AR entry point', () => {
+  it.each(TOPICS)('exposes one AR action for $slug independently of the 3D viewer', async ({ slug, title }) => {
+    renderAt(`/t/${slug}`, <AppRoutes />);
+    await screen.findByRole('heading', { level: 1, name: title });
+    const button = await screen.findByRole('button', { name: 'Kamera orqali partaga joylashtirish (AR)' });
+    expect(button).toHaveTextContent(/AR/);
+    expect(await screen.findByTestId('viewer')).not.toContainElement(button);
   });
 });
