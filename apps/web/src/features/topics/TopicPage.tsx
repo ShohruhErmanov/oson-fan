@@ -5,6 +5,7 @@ import { getSubjectBySlug, getTopicsBySubject, type Topic } from '@osonfan/share
 import { Badge, ColorDot } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { resolveArModel } from '@/features/augmented-reality/arModel';
 import { ArButton } from '@/features/augmented-reality/ArButton';
 import { useActiveModel } from '@/features/viewer-3d/variants';
 import { QuizCard } from '@/features/quizzes/QuizCard';
@@ -22,7 +23,7 @@ const Viewer3D = lazy(() => import('@/features/viewer-3d/Viewer3D'));
 
 function TopicArAction({ topic }: { topic: Topic }) {
   const { active } = useActiveModel(topic);
-  return <ArButton key={topic.slug} slug={topic.slug} title={topic.title} modelUrl={active.url} />;
+  return <ArButton key={topic.slug} slug={topic.slug} title={topic.title} model={resolveArModel(topic, active)} />;
 }
 
 function ViewerSkeleton() {
@@ -216,7 +217,7 @@ export function TopicPage() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
-          <div className="h-[min(68vh,520px)] min-h-[340px] overflow-hidden rounded-card border border-line shadow-card">
+          <div id="mavzu-3d" className="h-[min(68vh,520px)] min-h-[340px] overflow-hidden rounded-card border border-line shadow-card">
             <Suspense fallback={<ViewerSkeleton />}>
               <Viewer3D key={topic.slug} topic={topic} />
             </Suspense>

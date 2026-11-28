@@ -3,10 +3,6 @@ import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 export interface ModelViewerElement extends HTMLElement {
   canActivateAR: boolean;
   activateAR: () => Promise<void>;
-  loaded: boolean;
-  arModes: string;
-  iosSrc: string | null;
-  prepareUSDZ: () => Promise<string>;
 }
 
 type ModelViewerProps = DetailedHTMLProps<HTMLAttributes<ModelViewerElement>, ModelViewerElement> & {
@@ -16,7 +12,7 @@ type ModelViewerProps = DetailedHTMLProps<HTMLAttributes<ModelViewerElement>, Mo
   'ar-modes'?: string;
   'ar-scale'?: string;
   'ar-placement'?: string;
-  'ar-usdz-max-texture-size'?: string;
+  'ios-src'?: string;
   loading?: string;
   reveal?: string;
 };

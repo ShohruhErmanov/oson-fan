@@ -22,7 +22,7 @@ function supportsQuickLook(): boolean {
   }
 }
 
-export async function detectArSupport(src: string | null): Promise<ArSupport> {
+export async function detectArSupport(src: string | null, iosSrc?: string | null): Promise<ArSupport> {
   let webxr = false;
   const xr = navigator.xr;
   const session = (window as Window & { XRSession?: { prototype: XRSession } }).XRSession;
@@ -36,7 +36,7 @@ export async function detectArSupport(src: string | null): Promise<ArSupport> {
 
   const ua = navigator.userAgent;
   const sceneViewer = Boolean(src?.startsWith('https://') && isAndroid(ua) && !/Firefox|OculusBrowser/i.test(ua));
-  const quickLook = Boolean(src && isIOS() && !/GSA\//.test(ua) && supportsQuickLook());
+  const quickLook = Boolean(iosSrc?.startsWith('https://') && isIOS() && !/GSA\//.test(ua) && supportsQuickLook());
   return { webxr, sceneViewer, quickLook, any: webxr || sceneViewer || quickLook };
 }
 

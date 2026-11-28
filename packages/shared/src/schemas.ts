@@ -118,3 +118,15 @@ export const quizSubmissionSchema = z.object({
     .array(z.object({ questionId: z.string().min(1), optionIds: z.array(z.string().min(1)).max(10) }))
     .max(200),
 });
+
+/** Viewer capabilities for a published model variant. Components use the lesson's existing IDs. */
+export const arModelSchema = z.object({
+  id: z.string().min(1),
+  glb: z.string().regex(/^\/models\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.glb$/i),
+  usdz: z.string().regex(/^\/models\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.usdz$/i).optional(),
+  scale: z.object({ min: z.number().positive(), initial: z.number().positive(), max: z.number().positive() })
+    .refine(({ min, initial, max }) => min <= initial && initial <= max),
+  rotation: z.boolean(),
+  explodable: z.boolean(),
+  components: z.array(modelComponentSchema).refine((parts) => new Set(parts.map((part) => part.id)).size === parts.length),
+});

@@ -14,7 +14,7 @@ export interface PreparedMesh {
   componentId: string | null;
   basePosition: THREE.Vector3;
   explodeOffset: THREE.Vector3;
-  base: { opacity: number; transparent: boolean; color: THREE.Color; emissive: THREE.Color | null };
+  base: { opacity: number; transparent: boolean; color: THREE.Color; emissive: THREE.Color | null; emissiveIntensity: number; depthWrite: boolean };
 }
 
 export interface PreparedModel {
@@ -80,6 +80,8 @@ export function prepareModel(source: THREE.Object3D): PreparedModel {
         transparent: Boolean(mat.transparent),
         color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
         emissive: mat.emissive ? mat.emissive.clone() : null,
+        emissiveIntensity: mat.emissiveIntensity ?? 1,
+        depthWrite: mat.depthWrite,
       },
     });
   });
@@ -96,6 +98,7 @@ export interface VisualState {
   hoveredId: string | null;
   transparent: boolean;
   explode: number;
+  highlightColor?: THREE.Color;
 }
 
 /** Applies selection / hover / transparency / explode to a prepared model. Cheap; call on state change. */
@@ -115,14 +118,14 @@ export function applyVisualState(model: PreparedModel, s: VisualState): void {
       mat.needsUpdate = true;
     }
     mat.opacity = opacity;
-    mat.depthWrite = opacity >= 0.99;
+    mat.depthWrite = m.base.depthWrite && opacity >= 0.99;
 
     if (m.base.emissive && mat.emissive) {
       // Selected parts glow in their own colour (a red chamber stays red); the rest fade out.
-      mat.emissive.copy(isSelected || isHovered ? m.base.color : m.base.emissive);
+      mat.emissive.copy(isSelected || isHovered ? s.highlightColor ?? m.base.color : m.base.emissive);
       // Textured (realistic) materials get a lighter tint so the surface detail stays visible.
       const tint = mat.map ? 0.5 : 1;
-      mat.emissiveIntensity = isSelected ? 0.45 * tint : isHovered ? 0.35 * tint : 1;
+      mat.emissiveIntensity = isSelected ? 0.45 * tint : isHovered ? 0.35 * tint : m.base.emissiveIntensity;
     } else if (mat.color) {
       mat.color.copy(m.base.color);
       if (isSelected || isHovered) mat.color.lerp(WHITE, 0.25);

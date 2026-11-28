@@ -6,5 +6,6 @@ legacy/index.html -text
 
 # Binary assets
 *.glb binary
+*.usdz binary
 *.png binary
 *.jpg binary

@@ -23,7 +23,7 @@ Web: http://localhost:8080 · API docs (non-production): http://localhost:3000/a
 
 ## Telefon kamerasida partaga joylashtirish
 
-Darsni telefon brauzerida HTTPS orqali oching va **Partaga joylashtirish (AR)** tugmasini bosing. Kamera ochilgach, telefonni yorug‘, tekis partaga qarating. Android Chrome WebXR rejimida yashil halqa paydo bo‘lgach, uni kerakli joyga olib boring va **Shu yerga qo‘yish** tugmasini bosing. Modelni boshqa nuqtaga ko‘chirish uchun **Qayta joylashtirish** tugmasidan foydalaning. Android Scene Viewer va iPhone/iPad Quick Look rejimlarida joylashtirishni qurilmaning AR oynasi boshqaradi. Scene Viewer modelni yuklashi uchun GLB fayl ham ochiq HTTPS manzilidan berilishi kerak.
+Darsni telefon brauzerida HTTPS orqali oching va **AR orqali ko‘rish** tugmasini bosing. Kamera ochilgach, telefonni yorug‘, tekis partaga qarating. Android Chrome WebXR rejimida yashil halqa paydo bo‘lgach, uni kerakli joyga olib boring va **Shu yerga qo‘yish** tugmasini bosing. Ikki barmoq bilan o‘lchamni o‘zgartiring, bir barmoq bilan aylantiring va tegishli qismlarning izohlarini oching. Modelni boshqa nuqtaga ko‘chirish uchun **Qayta joylashtirish** tugmasidan foydalaning. Android Scene Viewer va iPhone/iPad Quick Look rejimlarida joylashtirishni qurilmaning AR oynasi boshqaradi. Scene Viewer modelni yuklashi uchun GLB fayl ham ochiq HTTPS manzilidan berilishi kerak.
 
 ## QR statistikasi
 

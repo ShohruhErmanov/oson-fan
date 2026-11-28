@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { absoluteModelUrl, detectArSupport, isAndroid, isIOS } from './arSupport';
+import type { ArModel } from './arModel';
 import { ArButton } from './ArButton';
 import { startDeskPlacement, type DeskState } from './deskPlacement';
 import type { ModelViewerElement } from './model-viewer.d';
@@ -11,23 +12,32 @@ vi.mock('./deskPlacement', () => ({ startDeskPlacement: vi.fn() }));
 vi.mock('@google/model-viewer', () => {
   customElements.define('model-viewer', class extends HTMLElement {
     canActivateAR = true;
-    loaded = false;
-    iosSrc: string | null = null;
     activateAR = vi.fn(async () => {});
-    prepareUSDZ = vi.fn(async () => 'blob:https://osonfan.uz/test-usdz');
   });
   return {};
 });
 
 const MODEL = 'https://osonfan.uz/models/heart.glb';
+const USDZ = 'https://osonfan.uz/models/heart.usdz';
+const CONFIG: ArModel = { id: 'heart', glb: '/models/heart.glb', usdz: '/models/heart.usdz', scale: { min: 0.25, initial: 1, max: 3 }, components: [], rotation: true, explodable: false };
+
+function mockAssets() {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(Uint8Array.from(url.endsWith('.usdz') ? [80, 75, 3, 4] : [103, 108, 84, 70]))));
+}
 
 function setMobile(ua: string) {
   vi.stubGlobal('navigator', { userAgent: ua, maxTouchPoints: 5 });
   vi.stubGlobal('isSecureContext', true);
 }
 
-function renderButton(modelUrl = MODEL) {
-  return render(<ArButton slug="odam-yuragi" title="Odam yuragi" modelUrl={modelUrl} />);
+function renderButton() {
+  const NativeURL = URL;
+  vi.stubGlobal('URL', class extends NativeURL {
+    constructor(url: string | URL, base?: string | URL) {
+      super(url, base === window.location.origin ? 'https://osonfan.uz' : base);
+    }
+  });
+  return render(<ArButton slug="odam-yuragi" title="Odam yuragi" model={CONFIG} />);
 }
 
 function arButton() {
@@ -85,35 +95,50 @@ describe('ArButton', () => {
     expect(await screen.findByText(/Bu brauzerda AR mavjud emas/)).toBeInTheDocument();
   });
 
-  it('opens Android Scene Viewer without waiting for a local GLB download', async () => {
+  it('validates the Android GLB and opens Scene Viewer on the second tap', async () => {
     setMobile('Android Chrome/135');
+    mockAssets();
     const user = userEvent.setup();
     const { container } = renderButton();
+    await waitFor(() => expect(arButton()).toBeEnabled());
+    await user.click(arButton());
     const viewer = await getViewer(container);
     expect(viewer).toHaveAttribute('ar-modes', 'scene-viewer');
-    expect(viewer).toHaveAttribute('reveal', 'manual');
-    expect(viewer.loaded).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Kamerada ochish' }));
+    expect(viewer.activateAR).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledWith(MODEL, expect.objectContaining({ headers: { Range: 'bytes=0-3' } }));
+  });
+
+  it('launches Quick Look from a stable USDZ and offers a 3D companion', async () => {
+    setMobile('iPhone Safari/605');
+    mockAssets();
+    vi.spyOn(DOMTokenList.prototype, 'supports').mockImplementation((token) => token === 'ar');
+    const user = userEvent.setup();
+    const { container } = renderButton();
+    await waitFor(() => expect(arButton()).toBeEnabled());
     await user.click(arButton());
+    const viewer = await getViewer(container);
+    expect(viewer).toHaveAttribute('ar-modes', 'quick-look');
+    expect(viewer).toHaveAttribute('ios-src', USDZ);
+    expect(screen.getByRole('link', { name: 'Darsdagi 3D modelga o‘tish' })).toHaveAttribute('href', '#mavzu-3d');
+    await user.click(screen.getByRole('button', { name: 'Kamerada ochish' }));
     expect(viewer.activateAR).toHaveBeenCalledOnce();
   });
 
-  it('prepares Quick Look before tapping and releases the old file when switching variants', async () => {
-    setMobile('iPhone Safari/605');
-    vi.spyOn(DOMTokenList.prototype, 'supports').mockImplementation((token) => token === 'ar');
-    const revokeObjectURL = vi.fn();
-    vi.stubGlobal('URL', class extends URL { static revokeObjectURL = revokeObjectURL; });
+  it('reports a wrong file format and keeps the companion accessible', async () => {
+    setMobile('Android Chrome/135');
+    const assets = vi.fn()
+      .mockResolvedValueOnce(new Response('<html>'))
+      .mockResolvedValueOnce(new Response(Uint8Array.from([103, 108, 84, 70])));
+    vi.stubGlobal('fetch', assets);
     const user = userEvent.setup();
-    const { container, rerender } = renderButton();
-    const viewer = await getViewer(container);
-    expect(viewer).toHaveAttribute('ar-modes', 'quick-look');
-    expect(arButton()).toBeDisabled();
-    await act(async () => viewer.dispatchEvent(new Event('load')));
-    expect(viewer.iosSrc).toBe('blob:https://osonfan.uz/test-usdz');
+    renderButton();
+    await waitFor(() => expect(arButton()).toBeEnabled());
     await user.click(arButton());
-    expect(viewer.activateAR).toHaveBeenCalledOnce();
-    rerender(<ArButton slug="odam-yuragi" title="Odam yuragi" modelUrl="/models/real/heart-anatomical.glb" />);
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:https://osonfan.uz/test-usdz');
-    expect(arButton()).toBeDisabled();
+    expect(await screen.findByRole('alert')).toHaveTextContent('AR model faylini ochib bo‘lmadi');
+    expect(screen.getByRole('button', { name: 'Kamerada ochish' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Qayta tekshirish' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Kamerada ochish' })).toBeEnabled());
   });
 
   it('opens a camera session with hit testing and lets the student place and reposition the model', async () => {
@@ -129,9 +154,9 @@ describe('ArButton', () => {
     let showState: (state: DeskState) => void = () => {};
     const place = vi.fn(() => showState('placed'));
     const reposition = vi.fn(() => showState('searching'));
-    vi.mocked(startDeskPlacement).mockImplementation((_session, _src, onState) => {
+    vi.mocked(startDeskPlacement).mockImplementation((_session, _src, _config, onState) => {
       showState = onState;
-      return { place, reposition };
+      return { place, reposition, inspection: () => undefined };
     });
 
     const user = userEvent.setup();
@@ -142,20 +167,20 @@ describe('ArButton', () => {
       requiredFeatures: ['hit-test', 'dom-overlay'],
       domOverlay: { root: expect.any(HTMLDivElement) },
     }));
-    expect(startDeskPlacement).toHaveBeenCalledWith(session, MODEL, expect.any(Function), expect.any(Function));
+    await waitFor(() => expect(startDeskPlacement).toHaveBeenCalledWith(session, MODEL, CONFIG, expect.any(Function), expect.any(Function), expect.any(Function), expect.any(Function), expect.any(Function)));
 
     const confirm = () => screen.getByRole('button', { name: 'Shu yerga qo‘yish' });
     expect(confirm()).toBeDisabled();
     act(() => showState('target'));
     await user.click(confirm());
     expect(place).toHaveBeenCalledOnce();
-    expect(screen.getByRole('status')).toHaveTextContent('Model tanlangan joyga qo‘yildi');
+    expect(screen.getByText('Model joylashtirildi.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Qayta joylashtirish' }));
     expect(reposition).toHaveBeenCalledOnce();
     expect(confirm()).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'AR’dan chiqish' }));
     expect(session.end).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Model joylashtirildi.')).not.toBeInTheDocument();
     expect(arButton()).toBeEnabled();
   });
 
@@ -166,15 +191,15 @@ describe('ArButton', () => {
       requestSession: vi.fn(async () => { throw new Error('Hit testing unavailable'); }),
     } });
     vi.stubGlobal('XRSession', class { requestHitTestSource() {} });
+    mockAssets();
     const user = userEvent.setup();
     const { container } = renderButton();
     await waitFor(() => expect(arButton()).toBeEnabled());
     await user.click(arButton());
-    expect(await screen.findByRole('dialog', { name: 'AR ishga tushmadi' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Telefon AR rejimi' })).toBeInTheDocument();
     const viewer = await getViewer(container);
     expect(viewer).toHaveAttribute('ar-modes', 'scene-viewer');
-    await user.click(screen.getByRole('button', { name: 'Yopish' }));
-    await user.click(arButton());
+    await user.click(screen.getByRole('button', { name: 'Kamerada ochish' }));
     expect(viewer.activateAR).toHaveBeenCalledOnce();
   });
 });

@@ -5,43 +5,50 @@ import { Dialog } from '@/components/ui/dialog';
 import { QrImage } from '@/features/qr-codes/QrImage';
 import { topicUrl } from '@/lib/utils';
 import { absoluteModelUrl, detectArSupport, isAndroid, isIOS, type ArSupport } from './arSupport';
+import { verifyNativeAsset, type ArModel } from './arModel';
+import { DeskControls, type DeskControlHandle } from './DeskControls';
 import type { DeskPlacement, DeskState } from './deskPlacement';
 import type { ModelViewerElement } from './model-viewer.d';
 
 interface Props {
   slug: string;
   title: string;
-  modelUrl: string;
+  model: ArModel | null;
 }
 
-type ArState = 'checking' | 'preparing' | 'ready' | 'unsupported' | 'failed';
-
-function configureModelViewer() {
-  // model-viewer reads this configuration in each element's constructor.
-  const globals = window as Window & { ModelViewerElement?: { dracoDecoderLocation?: string } };
-  globals.ModelViewerElement ??= {};
-  globals.ModelViewerElement.dracoDecoderLocation = new URL('/draco/', window.location.origin).href;
-  return import('@google/model-viewer');
-}
+const deskMessages: Record<DeskState, string> = {
+  loading: 'Model yuklanmoqda…',
+  searching: 'Telefoningizni stol yuzasiga yo‘naltiring va sekin harakatlantiring.',
+  target: 'Tekis sirt topildi. Halqani kerakli joyga yo‘naltirib, ekranda «Shu yerga qo‘yish»ni bosing.',
+  placed: 'Model joylashtirildi.',
+  'tracking-lost': 'Kamera kuzatuvi uzildi. Partani yana sekin skanerlang.',
+};
 
 export function ArButton(props: Props) {
-  // A different variant needs its own model load and, on iOS, its own USDZ.
-  return <ArLauncher key={props.modelUrl} {...props} />;
+  return <ArLauncher key={props.model?.id} {...props} />;
 }
 
-function ArLauncher({ slug, title, modelUrl }: Props) {
+function ArLauncher({ slug, title, model }: Props) {
   const [support, setSupport] = useState<ArSupport | null>(null);
-  const [state, setState] = useState<ArState>('checking');
-  const [dialog, setDialog] = useState<'help' | 'failed' | null>(null);
+  const [dialog, setDialog] = useState<'help' | 'failed' | 'native' | null>(null);
+  const [nativeStatus, setNativeStatus] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const [nativeAttempt, setNativeAttempt] = useState(0);
+  const [nativeRequested, setNativeRequested] = useState(false);
   const [deskState, setDeskState] = useState<DeskState | null>(null);
-  const [useNativeFallback, setUseNativeFallback] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [parts, setParts] = useState<ArModel['components']>([]);
+  const [explodable, setExplodable] = useState(false);
+  const [launching, setLaunching] = useState(false);
+  const entryRef = useRef<HTMLButtonElement>(null);
+  const wasActive = useRef(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef<XRSession | null>(null);
   const deskRef = useRef<DeskPlacement | null>(null);
+  const controls = useRef<DeskControlHandle>(null);
   const mounted = useRef(false);
-  const [launching, setLaunching] = useState(false);
   const mvRef = useRef<ModelViewerElement>(null);
-  const src = absoluteModelUrl(modelUrl);
+  const src = model ? absoluteModelUrl(model.glb) : null;
+  const iosSrc = model?.usdz ? absoluteModelUrl(model.usdz) : null;
 
   useEffect(() => {
     mounted.current = true;
@@ -53,104 +60,68 @@ function ArLauncher({ slug, title, modelUrl }: Props) {
 
   useEffect(() => {
     let alive = true;
-    void detectArSupport(src).then((capabilities) => {
-      if (!alive) return;
-      if (!capabilities.any) {
-        setState('unsupported');
-        return;
-      }
-      setSupport(capabilities);
-      setState(capabilities.webxr ? 'ready' : 'preparing');
+    void detectArSupport(src, iosSrc).then((capabilities) => {
+      if (alive) setSupport(capabilities);
     });
     return () => { alive = false; };
-  }, [src]);
-
-  const needsNative = Boolean(support && (!support.webxr || useNativeFallback));
-  const [nativeLoaded, setNativeLoaded] = useState(false);
+  }, [src, iosSrc]);
 
   useEffect(() => {
-    if (!needsNative) return;
-    let alive = true;
-    void configureModelViewer().then(
-      () => { if (alive) setNativeLoaded(true); },
-      () => { if (alive) setState('failed'); },
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    const preventWorldSelection = (event: Event) => event.preventDefault();
+    overlay.addEventListener('beforexrselect', preventWorldSelection);
+    return () => overlay.removeEventListener('beforexrselect', preventWorldSelection);
+  }, [support?.webxr]);
+
+  const arActive = deskState !== null;
+  useEffect(() => {
+    if (arActive) {
+      overlayRef.current?.querySelector<HTMLButtonElement>('[data-ar-exit]')?.focus({ preventScroll: true });
+    } else if (wasActive.current) {
+      entryRef.current?.focus({ preventScroll: true });
+    }
+    wasActive.current = arActive;
+  }, [arActive]);
+
+  const nativeUrl = support?.quickLook ? iosSrc : src;
+  const quickLook = Boolean(support?.quickLook);
+  useEffect(() => {
+    if (!nativeRequested || !nativeUrl) return;
+    const request = new AbortController();
+    setNativeStatus('loading');
+    void Promise.all([
+      verifyNativeAsset(nativeUrl, quickLook, request.signal),
+      import('@google/model-viewer'),
+    ]).then(
+      () => { if (!request.signal.aborted) setNativeStatus('ready'); },
+      () => { if (!request.signal.aborted) setNativeStatus('failed'); },
     );
-    return () => { alive = false; };
-  }, [needsNative]);
+    return () => request.abort();
+  }, [nativeRequested, nativeUrl, quickLook, nativeAttempt]);
 
   useLayoutEffect(() => {
-    const mv = mvRef.current;
-    if (!mv || !support) return;
-
-    let disposed = false;
-    let preparing = false;
-    let usdz: string | undefined;
-    const onLoad = async () => {
-      if (preparing) return;
-      preparing = true;
-
-      try {
-        if (support.quickLook) {
-          const url = await mv.prepareUSDZ();
-          if (!url) throw new Error('USDZ export returned no model');
-          if (disposed) {
-            URL.revokeObjectURL(url);
-            return;
-          }
-          usdz = url;
-          // Quick Look must receive the file directly from the user's tap.
-          mv.iosSrc = usdz;
-        }
-        if (!disposed) setState('ready');
-      } catch {
-        if (!disposed) setState('failed');
-      }
+    const viewer = mvRef.current;
+    if (!viewer) return;
+    const status = (event: Event) => {
+      if ((event as CustomEvent<{ status: string }>).detail?.status === 'failed') setDialog('failed');
     };
+    viewer.addEventListener('ar-status', status);
+    return () => viewer.removeEventListener('ar-status', status);
+  }, [nativeStatus]);
 
-    const onError = () => {
-      if (support.sceneViewer) {
-        // Scene Viewer fetches the GLB itself and can still open without a browser-side model.
-        mv.arModes = 'scene-viewer';
-        setState('ready');
-      } else {
-        setState('failed');
-      }
-    };
-
-    const onStatus = (event: Event) => {
-      if ((event as CustomEvent<{ status: string }>).detail.status === 'failed') setDialog('failed');
-    };
-
-    mv.addEventListener('before-render', onLoad);
-    mv.addEventListener('load', onLoad);
-    mv.addEventListener('error', onError);
-    mv.addEventListener('ar-status', onStatus);
-
-    if (!support.quickLook || mv.loaded) void onLoad();
-
-    return () => {
-      disposed = true;
-      mv.removeEventListener('before-render', onLoad);
-      mv.removeEventListener('load', onLoad);
-      mv.removeEventListener('error', onError);
-      mv.removeEventListener('ar-status', onStatus);
-      if (usdz) {
-        mv.iosSrc = null;
-        URL.revokeObjectURL(usdz);
-      }
-    };
-  }, [support, nativeLoaded]);
+  function showNative() {
+    setNativeRequested(true);
+    setDialog('native');
+  }
 
   function webxrFailed() {
     if (!mounted.current) return;
-    if (support?.sceneViewer) {
-      setUseNativeFallback(true);
-      setState('preparing');
-    }
-    setDialog('failed');
+    if (support?.sceneViewer) showNative();
+    else setDialog('failed');
   }
 
-  async function launchWebXR(overlay: HTMLDivElement, url: string) {
+  async function launchWebXR(overlay: HTMLDivElement, url: string, config: ArModel) {
     let session: XRSession | undefined;
     try {
       session = await navigator.xr!.requestSession('immersive-ar', {
@@ -167,13 +138,19 @@ function ArLauncher({ slug, title, modelUrl }: Props) {
         deskRef.current = null;
         if (mounted.current) setDeskState(null);
       }, { once: true });
+      setProgress(0);
+      setParts([]);
+      setExplodable(false);
       setDeskState('loading');
       const { startDeskPlacement } = await import('./deskPlacement');
       if (!mounted.current || sessionRef.current !== session) return;
-      deskRef.current = startDeskPlacement(session, url, setDeskState, () => {
+      deskRef.current = startDeskPlacement(session, url, config, setDeskState, () => {
         void session?.end().catch(() => {});
         webxrFailed();
-      });
+      }, (availableParts, canExplode) => {
+        setParts(availableParts);
+        setExplodable(canExplode);
+      }, (frame) => controls.current?.renderLabels(frame), setProgress);
     } catch {
       void session?.end().catch(() => {});
       webxrFailed();
@@ -181,112 +158,102 @@ function ArLauncher({ slug, title, modelUrl }: Props) {
   }
 
   const launch = async () => {
-    if (state === 'unsupported') {
+    if (!model) {
+      setDialog('failed');
+    } else if (!support?.any) {
       setDialog('help');
-      return;
-    }
-    if (state === 'ready' && support?.webxr && !useNativeFallback && overlayRef.current && src) {
+    } else if (support.webxr && overlayRef.current && src) {
       setLaunching(true);
       try {
-        await launchWebXR(overlayRef.current, src);
+        await launchWebXR(overlayRef.current, src, model);
       } finally {
         if (mounted.current) setLaunching(false);
       }
-      return;
-    }
-    const mv = mvRef.current;
-    if (state !== 'ready' || !mv?.canActivateAR) {
-      setDialog('failed');
-      return;
-    }
-    setLaunching(true);
-
-    try {
-      await mv.activateAR();
-    } catch {
-      setDialog('failed');
-    } finally {
-      setLaunching(false);
+    } else {
+      showNative();
     }
   };
 
-  const loading = state === 'checking' || state === 'preparing';
-  const deskMessages: Record<DeskState, string> = {
-    loading: 'Model yuklanmoqda…',
-    searching: 'Kamerani tekis, yorug‘ partaga qarating va telefonni sekin harakatlantiring.',
-    target: 'Yashil halqani partadagi kerakli joyga qarating va «Shu yerga qo‘yish» tugmasini bosing.',
-    placed: 'Model tanlangan joyga qo‘yildi. Uni boshqa joyga qo‘yish uchun «Qayta joylashtirish»ni bosing.',
-    'tracking-lost': 'Kamera kuzatuvi uzildi. Partani yana sekin skanerlang.',
+  const launchNative = () => {
+    const viewer = mvRef.current;
+    if (!viewer?.canActivateAR) {
+      setDialog('failed');
+      return;
+    }
+    void viewer.activateAR().catch(() => setDialog('failed'));
   };
 
   return (
     <>
-      {needsNative && nativeLoaded && support && src && (
+      {nativeStatus === 'ready' && src && (
         <model-viewer
           ref={mvRef}
           src={src}
+          ios-src={quickLook ? iosSrc ?? undefined : undefined}
           alt={title}
           ar
-          ar-modes={[
-            support.sceneViewer && 'scene-viewer',
-            support.quickLook && 'quick-look',
-          ].filter(Boolean).join(' ')}
+          ar-modes={quickLook ? 'quick-look' : 'scene-viewer'}
           ar-scale="auto"
           ar-placement="floor"
-          ar-usdz-max-texture-size="1024"
-          loading={support.quickLook ? 'eager' : 'auto'}
           reveal="manual"
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 -z-10 size-px opacity-0"
+          className="pointer-events-none absolute size-px opacity-0"
         />
       )}
-      {support?.webxr && (
+      {support?.webxr && model && (
         <div
           ref={overlayRef}
           aria-hidden={!deskState}
-          className={`fixed inset-0 z-50 bg-transparent ${deskState ? '' : 'pointer-events-none opacity-0'}`}
+          className={`pointer-events-none fixed inset-0 z-50 bg-transparent ${deskState ? '' : 'opacity-0'}`}
         >
           {deskState && (
             <>
-              <button
-                type="button"
-                onClick={() => void sessionRef.current?.end().catch(() => {})}
-                aria-label="AR’dan chiqish"
-                className="absolute right-4 top-4 grid size-11 place-items-center rounded-full bg-black/75 text-white"
-              >
-                <X aria-hidden />
-              </button>
-              <div className="absolute inset-x-4 bottom-10 mx-auto flex max-w-sm flex-col items-center gap-3">
-                <p role="status" className="rounded-lg bg-black/75 px-4 py-2 text-center text-sm text-white">
-                  {deskMessages[deskState]}
-                </p>
-                {deskState === 'placed' ? (
-                  <Button onClick={() => deskRef.current?.reposition()}>Qayta joylashtirish</Button>
-                ) : (
-                  <Button disabled={deskState !== 'target'} onClick={() => deskRef.current?.place()}>Shu yerga qo‘yish</Button>
-                )}
+              <DeskControls ref={controls} enabled={deskState === 'placed'} config={model} parts={parts} explodable={explodable} inspection={() => deskRef.current?.inspection()} />
+              <div className="pointer-events-auto absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] flex justify-end gap-2">
+                {deskState === 'placed' && <Button variant="overlay" onClick={() => deskRef.current?.reposition()}>Qayta joylashtirish</Button>}
+                <Button data-ar-exit variant="overlay" size="icon" className="size-11" onClick={() => void sessionRef.current?.end().catch(() => {})} aria-label="AR’dan chiqish"><X /></Button>
               </div>
+              {deskState !== 'placed' ? (
+                <div className="absolute inset-x-4 bottom-10 mx-auto flex max-w-sm flex-col items-center gap-3">
+                  <p role="status" className="rounded-xl bg-black/80 px-4 py-2 text-center text-sm text-white">{deskState === 'loading' && progress === 100 ? 'Model tayyorlanmoqda…' : deskMessages[deskState]}{deskState === 'loading' && progress > 0 && progress < 100 ? ` ${progress}%` : ''}</p>
+                  <Button className="pointer-events-auto" size="lg" disabled={deskState !== 'target'} onClick={() => deskRef.current?.place()}>Shu yerga qo‘yish</Button>
+                </div>
+              ) : <p role="status" className="sr-only">{deskMessages.placed}</p>}
             </>
           )}
         </div>
       )}
       <Button
+        ref={entryRef}
         onClick={launch}
-        disabled={loading || launching || Boolean(deskState)}
+        disabled={!support || launching || Boolean(deskState)}
         className="shadow-raised"
         aria-label="Kamera orqali partaga joylashtirish (AR)"
       >
         <Camera aria-hidden />
-        <span>{loading ? 'AR tayyorlanmoqda…' : 'Partaga joylashtirish (AR)'}</span>
+        <span>{!support || launching ? 'AR tayyorlanmoqda…' : support.any ? 'AR orqali ko‘rish' : 'AR orqali ko‘rish · telefon uchun'}</span>
       </Button>
+
+      <Dialog open={dialog === 'native'} onClose={() => setDialog(null)} title="Telefon AR rejimi">
+        <div className="space-y-3 text-sm text-ink-700">
+          <p>Joylashtirish, aylantirish va o‘lcham qurilmaning AR boshqaruvi orqali bajariladi. Qismlar nomi, izohi va ajratish boshqaruvi darsdagi 3D ko‘rinishda mavjud.</p>
+          {nativeStatus === 'failed' && (
+            <>
+              <p role="alert">AR model faylini ochib bo‘lmadi. Darsdagi 3D modeldan foydalanishingiz mumkin.</p>
+              <Button variant="secondary" onClick={() => setNativeAttempt((attempt) => attempt + 1)}>Qayta tekshirish</Button>
+            </>
+          )}
+          <Button disabled={nativeStatus !== 'ready'} onClick={launchNative}>
+            {nativeStatus === 'loading' ? 'AR fayli tekshirilmoqda…' : 'Kamerada ochish'}
+          </Button>
+          <a href="#mavzu-3d" onClick={() => setDialog(null)} className="block w-fit py-2 text-brand-700 underline">Darsdagi 3D modelga o‘tish</a>
+        </div>
+      </Dialog>
 
       <Dialog open={dialog === 'help'} onClose={() => setDialog(null)} title="AR’ni telefonda ochish">
         <div className="space-y-4 text-sm text-ink-700">
           {!window.isSecureContext && <p>AR uchun darsning HTTPS havolasini oching.</p>}
-          <p>
-            Bu brauzerda AR mavjud emas. QR kodni telefon kamerasi bilan skanerlang va darsni Android’da Chrome,
-            iPhone yoki iPad’da Safari orqali oching.
-          </p>
+          <p>Bu brauzerda AR mavjud emas. QR kodni skanerlab, darsni Android’da Chrome yoki iPhone va iPad’da Safari orqali oching. Bu yerda 3D darsni davom ettirishingiz mumkin.</p>
           <div className="flex justify-center">
             <QrImage value={topicUrl(slug, { qr: true })} size={196} label={`${title} — QR kod`} />
           </div>
@@ -295,14 +262,9 @@ function ArLauncher({ slug, title, modelUrl }: Props) {
 
       <Dialog open={dialog === 'failed'} onClose={() => setDialog(null)} title="AR ishga tushmadi">
         <div className="space-y-3 text-sm text-ink-700">
-          <p>Darsni 3D rejimda davom ettirishingiz mumkin.</p>
-          <ul className="list-disc space-y-1 pl-5">
-            {isIOS() && <li>iPhone yoki iPad’da sahifani Safari brauzerida oching.</li>}
-            {isAndroid() && <li>Chrome va Google Play Services for AR yangilanganini hamda kamera ruxsatini tekshiring.</li>}
-            {useNativeFallback
-              ? <li>Android AR ilovasida davom etish uchun oynani yoping va AR tugmasini qayta bosing.</li>
-              : <li>Internet aloqasini tekshiring va AR tugmasini qayta bosing.</li>}
-          </ul>
+          <p>Modelni 3D darsda ko‘rishingiz mumkin.</p>
+          {isIOS() && <p>iPhone yoki iPad’da sahifani Safari orqali oching.</p>}
+          {isAndroid() && <p>Chrome, Google Play Services for AR va kamera ruxsatini tekshiring.</p>}
         </div>
       </Dialog>
     </>
