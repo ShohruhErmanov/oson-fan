@@ -33,7 +33,7 @@ Primary language: Uzbek (Latin). Russian and English later (content model is lan
 | 4 | AR | ✅ capability detection, WebXR / Scene Viewer / Quick Look via model-viewer with hosted GLB, fallback dialog with QR. ⚠️ Not verified on real devices |
 | 5 | Animations | ⏳ Net animation only. glTF clip playback (play/pause/timeline/speed/steps) — Phase 11 |
 | 6 | Virtual lab | ⏳ Phase 11 |
-| 7 | QR | ✅ per-topic QR, PNG/SVG download, printable sheet (browser "Save as PDF"). ⏳ disable/replace, scan analytics (DB model ready) |
+| 7 | QR | ✅ per-topic QR, PNG/SVG download, printable sheet (browser "Save as PDF"). ✅ anonymous per-topic QR opening totals on `/qr`. ⏳ disable/replace |
 | 8 | Quiz | ✅ runner with shuffle, feedback, score, retry, mistakes review, time tracking; server-side scoring endpoint. ⏳ other question types, builder |
 | 9 | Gamification | ✅ local XP for correct answers. ⏳ badges, streaks, leaderboards |
 | 10 | AI assistant | ⏳ Phase 12 (server-side, grounded in approved content, optional) |

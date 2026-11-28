@@ -12,6 +12,7 @@ import { ENV, loadEnv } from './config/env';
 import { HealthController } from './health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { SubjectsController } from './subjects/subjects.controller';
+import { QrScansController } from './topics/qr-scans.controller';
 import { TopicsController } from './topics/topics.controller';
 import { TopicsService } from './topics/topics.service';
 import { UsersController } from './users/users.controller';
@@ -22,7 +23,7 @@ import { UsersController } from './users/users.controller';
     JwtModule.register({}),
     ThrottlerModule.forRootAsync({ useFactory: () => [{ name: 'default', ttl: 60_000, limit: loadEnv().RATE_LIMIT_PER_MINUTE }] }),
   ],
-  controllers: [AuthController, SubjectsController, TopicsController, UsersController, ClassesController, HealthController],
+  controllers: [AuthController, SubjectsController, TopicsController, QrScansController, UsersController, ClassesController, HealthController],
   providers: [
     { provide: ENV, useFactory: () => loadEnv() },
     AuthService,

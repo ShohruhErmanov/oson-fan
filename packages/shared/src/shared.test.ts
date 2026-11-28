@@ -40,6 +40,14 @@ describe('migrated content', () => {
     }
   });
 
+  it('provides explanations for the bundled model components', () => {
+    for (const topic of TOPICS) {
+      for (const component of topic.components) {
+        expect(component.description, `${topic.slug}/${component.id}`).toBeTruthy();
+      }
+    }
+  });
+
   it('never references temporary blob URLs for models', () => {
     for (const t of TOPICS) {
       expect(t.model.url.startsWith('blob:')).toBe(false);

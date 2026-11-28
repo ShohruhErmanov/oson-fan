@@ -7,17 +7,15 @@
  * They are written after running `npm run models:realistic -- --inspect <file>`, because
  * names differ in every model; never guess them.
  */
-import type { ComponentRule } from './common';
+import type { ComponentRule, FinalizeOptions } from './common';
 
-export interface ImportJob {
+export interface ImportJob extends FinalizeOptions {
   /** File under assets-src/. */
   input: string;
   /** Output file name in public/models/real/. */
   output: string;
   topic: string;
   rules: ComponentRule[];
-  maxTriangles: number;
-  maxTextureSize: number;
 }
 
 export const IMPORT_JOBS: ImportJob[] = [
@@ -40,22 +38,30 @@ export const IMPORT_JOBS: ImportJob[] = [
     maxTextureSize: 1024,
   },
   {
-    // "Animal cell 2.0 - annotated in English" by montanna — CC BY — sketchfab.com/3d-models/0d9f7f4257224975b2ef83a283709b2f
-    input: 'sketchfab/animal-cell.glb',
+    // "Animal cell - Downloadable" by Lauri Purhonen, CC BY 4.0.
+    input: 'sketchfab/animal-cell/scene.gltf',
     output: 'animal-cell.glb',
     topic: 'hayvon-hujayrasi',
-    rules: [],
-    maxTriangles: 150_000,
-    maxTextureSize: 1024,
+    rules: [
+      { component: 'membrane', match: /^Material$/ },
+      { component: 'nucleus', match: /^Material\.001$/ },
+    ],
+    maxTriangles: 100_000,
+    maxTextureSize: 768,
   },
   {
-    // "Plant Cell Organelles" by cvallance01 — CC BY — sketchfab.com/3d-models/e61e7bdf8c8449a583b364f05e70289b
-    input: 'sketchfab/plant-cell.glb',
+    // "Plant Cell Organelles" by CVallance, CC BY 4.0.
+    input: 'sketchfab/plant-cell/scene.gltf',
     output: 'plant-cell.glb',
     topic: 'osimlik-hujayrasi',
-    rules: [],
-    maxTriangles: 150_000,
-    maxTextureSize: 1024,
+    rules: [
+      { component: 'chloroplasts', match: /^(ChloroplastMem|Granum)/ },
+      { component: 'nucleus', match: /^Nucleus/ },
+      { component: 'vacuole', match: /^Vacuole2$/ },
+    ],
+    maxTriangles: 120_000,
+    maxTextureSize: 768,
+    simplification: { error: 0.008, lockBorder: false },
   },
   {
     // "DNA" by holoxica — CC BY — sketchfab.com/3d-models/60e95170b37549e3b45ee490b74bb112

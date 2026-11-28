@@ -15,7 +15,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { buildModel, MODEL_TYPES } from '../src/features/viewer-3d/procedural/generators';
+import { buildModel, createSegment, MODEL_TYPES } from '../src/features/viewer-3d/procedural/generators';
 
 /** Desk scale: legacy units (~2.5 across) -> ~0.3 m. */
 export const AR_SCALE = 0.12;
@@ -41,6 +41,54 @@ class NodeFileReader {
 }
 (globalThis as unknown as { FileReader: unknown }).FileReader ??= NodeFileReader;
 
+/**
+ * Quick Look's USDZ exporter needs triangle meshes and standard materials.
+ * Use thin mesh segments for diagram outlines, and preserve a little of the
+ * original unlit appearance with emissive color on diagram details.
+ */
+function makeArCompatible(model: THREE.Object3D) {
+  const materials = new Map<THREE.MeshBasicMaterial, THREE.MeshStandardMaterial>();
+  const outlines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>[] = [];
+  model.traverse((object) => {
+    if (object instanceof THREE.LineSegments) {
+      outlines.push(object);
+    } else if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshBasicMaterial) {
+      const original = object.material;
+      let material = materials.get(original);
+      if (!material) {
+        material = new THREE.MeshStandardMaterial({
+          color: original.color,
+          emissive: original.color,
+          emissiveIntensity: 0.35,
+          roughness: 0.9,
+          transparent: original.transparent,
+          opacity: original.opacity,
+          side: original.side,
+          depthWrite: original.depthWrite,
+          vertexColors: original.vertexColors,
+        });
+        materials.set(original, material);
+      }
+      object.material = material;
+    }
+  });
+
+  for (const line of outlines) {
+    const outline = new THREE.Group().copy(line, false);
+    const positions = line.geometry.getAttribute('position');
+    const material = new THREE.MeshStandardMaterial({ color: line.material.color, roughness: 0.9 });
+    const start = new THREE.Vector3();
+    const end = new THREE.Vector3();
+    for (let index = 0; index < positions.count; index += 2) {
+      const segment = createSegment(start.fromBufferAttribute(positions, index), end.fromBufferAttribute(positions, index + 1), 0.008, material.color.getHex());
+      segment.material = material;
+      outline.add(segment);
+    }
+    line.parent?.add(outline);
+    line.removeFromParent();
+  }
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(here, '../public/models');
 mkdirSync(outDir, { recursive: true });
@@ -50,6 +98,7 @@ let total = 0;
 for (const type of MODEL_TYPES) {
   const scene = new THREE.Scene();
   const model = buildModel(type);
+  makeArCompatible(model);
   model.scale.setScalar(AR_SCALE);
   // Rest the model on the floor plane (y = 0) so AR places it on the surface, not half inside it.
   model.updateMatrixWorld(true);

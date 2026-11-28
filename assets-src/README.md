@@ -12,14 +12,19 @@ Sketchfab yuklash uchun akkaunt talab qiladi. Har bir havolani oching → tizimg
 |---|---|---|---|
 | `heart-external.glb` | [Realistic Human Heart](https://sketchfab.com/3d-models/3f8072336ce94d18b3d0d055a1ece089) | neshallads | CC BY |
 | `heart-section.glb` | [Cardiac Anatomy: Other Half Apical 4 Chamber](https://sketchfab.com/3d-models/b5cb86ff51504e95a7ed6b4f6cb78700) | eLearningUMCG | CC BY |
-| `animal-cell.glb` | [Animal cell 2.0 – annotated in English](https://sketchfab.com/3d-models/0d9f7f4257224975b2ef83a283709b2f) | montanna | CC BY |
-| `plant-cell.glb` | [Plant Cell Organelles](https://sketchfab.com/3d-models/e61e7bdf8c8449a583b364f05e70289b) | cvallance01 | CC BY |
 | `dna.glb` | [DNA](https://sketchfab.com/3d-models/60e95170b37549e3b45ee490b74bb112) | holoxica | CC BY |
 | `earth-core.glb` | [Earth Core V2](https://sketchfab.com/3d-models/6ba6e494d58c4465a45d7df85bffe97b) | ipay | CC BY |
 
 Yuklab olayotganda sahifadagi litsenziya hali ham **CC Attribution** ekanini tekshiring (muallif o‘zgartirgan bo‘lishi mumkin).
 Agar Sketchfab faqat ZIP (glTF + teksturalar) bersa, ZIP’ni `assets-src/sketchfab/<nom>/` ga oching — xabar bering, skriptni
 moslayman.
+
+### Hujayra modellari
+
+Tayyor GLB fayllar repozitoriyda. Qayta tayyorlash uchun [manba arxivi](https://github.com/1inandy/plantcellweb/tree/5bcf2963b0672d182389a90e9ad15c44ab5d6769) dagi `animal_cell/` va `plantcell/` papkalarini, glTF, binar fayl, teksturalar va litsenziyasi bilan birga, mos ravishda `assets-src/sketchfab/animal-cell/` va `assets-src/sketchfab/plant-cell/` ga nusxalang. So‘ng `npm run models:realistic` ni bajaring.
+
+- [Animal cell - Downloadable](https://sketchfab.com/3d-models/animal-cell-downloadable-ddc40bb0900544959f02d3ff83c32615) — Lauri Purhonen, CC BY 4.0.
+- [Plant Cell Organelles](https://sketchfab.com/3d-models/plant-cell-organelles-e61e7bdf8c8449a583b364f05e70289b) — CVallance, CC BY 4.0.
 
 ## 2. NASA teksturalari (allaqachon yuklangan)
 

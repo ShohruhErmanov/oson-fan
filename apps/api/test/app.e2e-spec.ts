@@ -58,7 +58,12 @@ const fakePrisma = {
   schoolClass: { findFirst: jest.fn(async ({ where }) => (where.id === CLASS_ID ? { id: CLASS_ID } : null)), findMany: jest.fn(async () => []) },
   classTeacher: { findFirst: jest.fn(async ({ where }) => (where.teacher.userId === TEACHER_OWNER ? { classId: where.classId } : null)) },
   studentProfile: { findMany: jest.fn(async () => [{ userId: 'x', totalXp: 10, currentStreak: 1, user: { fullName: 'Ali' } }]) },
-  topic: { findMany: jest.fn(async () => []), count: jest.fn(async () => 0), findFirst: jest.fn(async () => null) },
+  topic: { findMany: jest.fn(async () => []), count: jest.fn(async () => 0), findFirst: jest.fn(async (_args: unknown): Promise<{ id: string } | null> => null) },
+  qRCode: {
+    upsert: jest.fn(async () => ({ id: 'qr-heart', isActive: true })),
+    findMany: jest.fn(async () => [{ topic: { slug: 'odam-yuragi' }, _count: { scans: 1 } }]),
+  },
+  qRScanEvent: { create: jest.fn(async () => ({})) },
   $queryRaw: jest.fn(async () => [{ 1: 1 }]),
   $disconnect: jest.fn(),
 };
@@ -90,6 +95,20 @@ describe('OSON FAN API (e2e, fake DB)', () => {
   it('returns 404 for unknown topics and 400 for malformed slugs', async () => {
     await request(app.getHttpServer()).get('/api/v1/topics/mavjud-emas').expect(404);
     await request(app.getHttpServer()).get('/api/v1/topics/Bad_Slug!').expect(400);
+  });
+
+  it('records anonymous QR openings and exposes aggregate counts', async () => {
+    fakePrisma.topic.findFirst.mockResolvedValueOnce({ id: 'heart-id' });
+    await request(app.getHttpServer()).post('/api/v1/qr-scans/odam-yuragi').expect(204);
+    expect(fakePrisma.qRCode.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { code: 'topic:odam-yuragi' },
+    }));
+    expect(fakePrisma.qRScanEvent.create).toHaveBeenCalledWith({ data: { qrCodeId: 'qr-heart' } });
+    await request(app.getHttpServer()).get('/api/v1/qr-scans').expect(200, { 'odam-yuragi': 1 });
+
+    await request(app.getHttpServer()).post('/api/v1/qr-scans/mavjud-emas').expect(404);
+    await request(app.getHttpServer()).post('/api/v1/qr-scans/Bad_Slug!').expect(400);
+    expect(fakePrisma.qRScanEvent.create).toHaveBeenCalledTimes(1);
   });
 
   it('sets secure HTTP headers', async () => {

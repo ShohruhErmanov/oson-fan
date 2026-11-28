@@ -1,14 +1,18 @@
+import { COMPONENT_NOTES } from './component-notes';
 import rawTopics from './topics.json';
 import { topicSchema } from '../schemas';
 import type { Topic } from '../types';
 import { SUBJECTS } from './subjects';
 
-/**
- * The 20 launch topics, migrated verbatim from legacy/index.html by
- * scripts/migrate-legacy.mjs. Validated at load time so malformed content
- * fails fast instead of breaking a lesson at runtime.
- */
-export const TOPICS: Topic[] = topicSchema.array().parse(rawTopics);
+// The migrated data stays intact when the legacy extraction script is rerun.
+export const TOPICS: Topic[] = topicSchema.array().parse(rawTopics.map((topic) => ({
+  ...topic,
+  components: topic.components.map((component) => ({
+    ...component,
+    description: ('description' in component ? component.description : undefined)
+      ?? COMPONENT_NOTES[topic.slug]?.[component.id],
+  })),
+})));
 
 export { SUBJECTS };
 

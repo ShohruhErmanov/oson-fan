@@ -1,10 +1,19 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { Printer } from 'lucide-react';
 import { SUBJECTS, TOPICS } from '@osonfan/shared';
 import { Button } from '@/components/ui/button';
 import { cn, topicUrl } from '@/lib/utils';
 import { QrImage } from './QrImage';
+
+async function fetchScanTotals(): Promise<Record<string, number>> {
+  const response = await fetch('/api/v1/qr-scans', { credentials: 'omit', cache: 'no-store' });
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('QR scan statistics unavailable');
+  }
+  return response.json();
+}
 
 /**
  * Printable QR sheet for teachers. "PDF" is produced by the browser's print
@@ -14,6 +23,12 @@ export function QrSheetPage() {
   const [params] = useSearchParams();
   const preselected = params.get('mavzular')?.split(',').filter(Boolean) ?? [];
   const [subject, setSubject] = useState<string>('all');
+
+  const { data: scans, isPending } = useQuery({
+    queryKey: ['qr-scan-totals'],
+    queryFn: fetchScanTotals,
+    retry: false,
+  });
 
   const topics = useMemo(() => {
     const published = TOPICS.filter((t) => t.status === 'published');
@@ -35,6 +50,12 @@ export function QrSheetPage() {
           <Printer /> Chop etish / PDF
         </Button>
       </div>
+
+      <p className="no-print mb-4 text-sm text-ink-500" role="status">
+        {isPending ? 'QR statistikasi yuklanmoqda…' : scans
+          ? `Jami QR orqali ochilishlar (ko‘rsatilgan mavzular): ${topics.reduce((sum, topic) => sum + (scans[topic.slug] ?? 0), 0)}`
+          : 'QR statistikasi hozir mavjud emas.'}
+      </p>
 
       {!preselected.length && (
         <div className="no-print mb-6 flex flex-wrap gap-2" role="group" aria-label="Fan bo‘yicha saralash">
@@ -63,6 +84,7 @@ export function QrSheetPage() {
             <p className="text-xs text-ink-500">
               {t.subjectLabel} · OSON FAN
             </p>
+            {scans && <p className="no-print text-xs text-ink-500">QR orqali ochilishlar: {scans[t.slug] ?? 0}</p>}
           </li>
         ))}
       </ul>

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router';
+import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router';
 import { legacyMavzuToSlug } from '@osonfan/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { HomePage } from '@/features/subjects/HomePage';
@@ -18,14 +18,15 @@ function HomeOrLegacyRedirect() {
   const mavzu = params.get('mavzu');
   if (mavzu !== null) {
     const slug = legacyMavzuToSlug(mavzu);
-    return <Navigate to={slug ? `/t/${slug}` : '/'} replace />;
+    return <Navigate to={slug ? `/t/${slug}?src=qr` : '/'} replace />;
   }
   return <HomePage />;
 }
 
 function TopicAlias() {
   const { slug = '' } = useParams();
-  return <Navigate to={`/t/${slug}`} replace />;
+  const { search } = useLocation();
+  return <Navigate to={`/t/${slug}${search}`} replace />;
 }
 
 export function AppRoutes() {

@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 import { ChevronLeft, ChevronRight, Lightbulb, Sigma, Star } from 'lucide-react';
 import { getSubjectBySlug, getTopicsBySubject, type Topic } from '@osonfan/shared';
 import { Badge, ColorDot } from '@/components/ui/badge';
@@ -129,6 +129,8 @@ function Explanation({ topic }: { topic: Topic }) {
 
 export function TopicPage() {
   const { slug = '' } = useParams();
+  const { key, search } = useLocation();
+  const lastScan = useRef<string | null>(null);
   const { data: topic, isLoading } = useTopic(slug);
   const resetForTopic = useViewerStore((s) => s.resetForTopic);
   const favorites = useProgressStore((s) => s.favorites);
@@ -142,6 +144,20 @@ export function TopicPage() {
   useEffect(() => {
     if (topic) document.title = `${topic.title} — OSON FAN`;
   }, [topic]);
+
+  useEffect(() => {
+    if (topic?.slug !== slug || new URLSearchParams(search).get('src') !== 'qr') return;
+    const visit = `${key}:${slug}`;
+    if (lastScan.current === visit) return;
+    lastScan.current = visit;
+    void fetch(`/api/v1/qr-scans/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      credentials: 'omit',
+      keepalive: true,
+    }).catch(() => {
+      // Lessons are also available on static deployments without an API.
+    });
+  }, [key, search, slug, topic]);
 
   if (isLoading) return <div className="mx-auto max-w-6xl px-4 py-10 text-ink-500">Yuklanmoqda…</div>;
   if (!topic) return <NotFoundPage message="Bunday mavzu topilmadi. QR kod eskirgan yoki havola noto‘g‘ri bo‘lishi mumkin." />;
@@ -182,6 +198,13 @@ export function TopicPage() {
           <QrDialogButton slug={topic.slug} title={topic.title} />
         </div>
       </div>
+
+      {topic.slug === 'atom-tuzilishi' && (
+        <p className="mb-4 rounded-xl border border-amber-200 bg-warning-50 px-4 py-3 text-sm text-warning-700">
+          Sxemada 3 ta proton va 6 ta elektron tasvirlangan. Neytral atomda protonlar va elektronlar soni teng.
+          Modelni tuzatish o‘qituvchi tasdig‘ini kutmoqda.
+        </p>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">

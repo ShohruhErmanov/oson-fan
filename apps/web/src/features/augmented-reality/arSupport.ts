@@ -1,12 +1,4 @@
-/**
- * AR capability detection. AR is a progressive enhancement: when nothing is
- * supported the student keeps the full 3D lesson and is offered a QR code to
- * open the topic on a phone.
- *
- * - WebXR immersive-ar: Chrome on ARCore-capable Android devices.
- * - Scene Viewer: Android with Google Play Services for AR (needs a public HTTPS model URL).
- * - Quick Look: iOS/iPadOS Safari (model-viewer converts the GLB to USDZ on the fly).
- */
+/** Model-viewer mode selection based on browser capabilities and asset availability. */
 export interface ArSupport {
   webxr: boolean;
   sceneViewer: boolean;
@@ -22,32 +14,38 @@ export function isAndroid(ua = navigator.userAgent): boolean {
   return /Android/i.test(ua);
 }
 
-export function supportsQuickLook(): boolean {
+function supportsQuickLook(): boolean {
   try {
-    const a = document.createElement('a');
-    return Boolean(a.relList?.supports?.('ar'));
+    return document.createElement('a').relList.supports('ar');
   } catch {
     return false;
   }
 }
 
-export async function detectArSupport(): Promise<ArSupport> {
+export async function detectArSupport(src: string | null): Promise<ArSupport> {
   let webxr = false;
-  const xr = (navigator as Navigator & { xr?: { isSessionSupported: (m: string) => Promise<boolean> } }).xr;
-  if (xr?.isSessionSupported) {
+  const xr = navigator.xr;
+  const session = (window as Window & { XRSession?: { prototype: XRSession } }).XRSession;
+  if (src && window.isSecureContext && xr?.isSessionSupported && session?.prototype.requestHitTestSource) {
     try {
       webxr = await xr.isSessionSupported('immersive-ar');
     } catch {
-      webxr = false;
+      // A denied WebXR capability check can still leave the native viewer available.
     }
   }
-  const sceneViewer = isAndroid();
-  const quickLook = isIOS() && supportsQuickLook();
+
+  const ua = navigator.userAgent;
+  const sceneViewer = Boolean(src?.startsWith('https://') && isAndroid(ua) && !/Firefox|OculusBrowser/i.test(ua));
+  const quickLook = Boolean(src && isIOS() && !/GSA\//.test(ua) && supportsQuickLook());
   return { webxr, sceneViewer, quickLook, any: webxr || sceneViewer || quickLook };
 }
 
-/** Absolute HTTPS model URL for external AR viewers. Returns null for blob:/data: URLs, which they cannot open. */
+/** External viewers cannot resolve browser-local blob/data URLs. */
 export function absoluteModelUrl(path: string, origin = window.location.origin): string | null {
-  if (path.startsWith('blob:') || path.startsWith('data:')) return null;
-  return new URL(path, origin).href;
+  try {
+    const url = new URL(path, origin);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
 }

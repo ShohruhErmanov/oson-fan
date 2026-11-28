@@ -63,6 +63,24 @@ const real = (url: string, credits: ModelCredit[], explodable = false): Realisti
 ];
 
 export const REALISTIC_MODELS: Readonly<Record<string, readonly RealisticVariant[]>> = {
+  'hayvon-hujayrasi': real('/models/real/animal-cell.glb', [
+    {
+      title: 'Animal cell - Downloadable',
+      author: 'Lauri Purhonen',
+      sourceUrl: 'https://sketchfab.com/3d-models/animal-cell-downloadable-ddc40bb0900544959f02d3ff83c32615',
+      license: 'CC-BY-4.0',
+      changes: 'Model masshtablandi, materiallar glTF standartiga moslandi, geometriya va teksturalar siqildi, ayrim qismlar dars legendasiga bog‘landi.',
+    },
+  ]),
+  'osimlik-hujayrasi': real('/models/real/plant-cell.glb', [
+    {
+      title: 'Plant Cell Organelles',
+      author: 'CVallance',
+      sourceUrl: 'https://sketchfab.com/3d-models/plant-cell-organelles-e61e7bdf8c8449a583b364f05e70289b',
+      license: 'CC-BY-4.0',
+      changes: 'Model masshtablandi, geometriya soddalashtirildi, teksturalar kichraytirildi; yadro, vakuola va xloroplastlar dars legendasiga bog‘landi.',
+    },
+  ]),
   'suv-molekulasi': real('/models/real/water.glb', [PUBCHEM(962, 'Suv (H₂O)')]),
   metan: real('/models/real/methane.glb', [PUBCHEM(297, 'Metan (CH₄)')]),
   'karbonat-angidrid': real('/models/real/carbon-dioxide.glb', [PUBCHEM(280, 'Karbonat angidrid (CO₂)')]),

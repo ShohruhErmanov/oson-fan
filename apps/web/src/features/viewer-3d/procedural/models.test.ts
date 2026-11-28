@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { TOPICS } from '@osonfan/shared';
@@ -8,6 +10,19 @@ import { applyVisualState, prepareModel } from '../prepareModel';
 describe('procedural models', () => {
   it('has a generator for every topic model type', () => {
     for (const t of TOPICS) expect(MODEL_TYPES).toContain(t.model.type);
+  });
+
+  it('ships triangle meshes and lit materials that survive Quick Look export', () => {
+    for (const topic of TOPICS) {
+      const glb = readFileSync(resolve(__dirname, '../../../../public', `.${topic.model.url}`));
+      const length = glb.readUInt32LE(12);
+      const model = JSON.parse(glb.subarray(20, 20 + length).toString()) as {
+        extensionsUsed?: string[];
+        meshes: { primitives: { mode?: number }[] }[];
+      };
+      expect(model.extensionsUsed ?? [], topic.slug).not.toContain('KHR_materials_unlit');
+      expect(model.meshes.every((mesh) => mesh.primitives.every(({ mode }) => (mode ?? 4) === 4)), topic.slug).toBe(true);
+    }
   });
 
   it('exposes exactly the components the lesson content describes', () => {

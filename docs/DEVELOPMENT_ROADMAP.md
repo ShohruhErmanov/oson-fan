@@ -29,16 +29,16 @@ Test matrix (record results in this file):
 
 | Device / browser | Mode | Expectation |
 |---|---|---|
-| Android 10+ Chrome, ARCore device | WebXR | place on desk, scale/rotate |
+| Android 10+ Chrome, ARCore device | WebXR | aim at a horizontal desk surface, confirm the marked point, reposition and exit |
 | Android Chrome, no WebXR, ARCore installed | Scene Viewer | opens with HTTPS GLB |
 | Android without ARCore | — | fallback dialog, 3D works |
-| iPhone/iPad Safari iOS 15+ | Quick Look | USDZ generated; lines absent |
+| iPhone/iPad Safari iOS 15+ | Quick Look | Quick Look opens, including outlines and legend parts |
 | iOS Chrome / in-app browsers (Telegram) | varies | fallback must appear |
 | Desktop | — | QR dialog |
-Checklist: HTTPS domain, `model/gltf-binary` MIME, model ≤ 2 MB, placement prompt shown, AR failure returns to lesson.
+Checklist: public HTTPS domain, direct public GLB requests with `model/gltf-binary` MIME, model places on a desk, and closing AR returns to the lesson. Chromium checks cover the Android launch intent and Quick Look conversion. Camera, tracking, placement and native app handoff still need compatible phones.
 
 ## Phase 7b — QR management
-`/q/<code>` short links, disable/replace (re-point printed codes), anonymous scan counting (`src=qr`), bulk PDF per class.
+`/q/<code>` short links, disable/replace (re-point printed codes), bulk PDF per class. Anonymous per-topic QR opening totals already appear on `/qr`.
 
 ## Phase 8b — assessment
 Question types: multiple choice, true/false, matching, ordering, fill-in-blank, image, 3D model identification (click the component in the viewer). Difficulty, multiple attempts policy, recommendations.

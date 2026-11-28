@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { AppRoutes } from './routes';
 import { renderAt } from '@/test/render';
 
@@ -10,16 +10,25 @@ vi.mock('@/features/viewer-3d/Viewer3D', () => ({
 
 describe('QR routing', () => {
   it('opens the exact topic from a QR URL without login', async () => {
-    renderAt('/t/odam-yuragi?src=qr', <AppRoutes />);
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    const { unmount } = renderAt('/t/odam-yuragi?src=qr', <AppRoutes />);
+    await waitFor(() => expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/v1/qr-scans/odam-yuragi', expect.objectContaining({
+      method: 'POST', credentials: 'omit',
+    })));
+    unmount();
+    fetch.mockClear();
+    renderAt('/t/odam-yuragi', <AppRoutes />);
     expect(await screen.findByRole('heading', { level: 1, name: 'Odam Yuragining 4 Kamerali Tuzilishi' })).toBeInTheDocument();
     expect(await screen.findByTestId('viewer')).toHaveTextContent('Odam Yuragining');
     expect(screen.getByText('Tezkor bilim sinovi')).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+    fetch.mockRestore();
   });
 
   it('redirects legacy QR links (?mavzu=N) to the same topic as the original app', async () => {
     renderAt('/?mavzu=12', <AppRoutes />);
     expect(await screen.findByRole('heading', { level: 1, name: /Suv \(H₂O\) Molekulasining/ })).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent('/t/suv-molekulasi');
+    expect(screen.getByTestId('location')).toHaveTextContent('/t/suv-molekulasi?src=qr');
   });
 
   it('sends invalid legacy links to the home page', async () => {

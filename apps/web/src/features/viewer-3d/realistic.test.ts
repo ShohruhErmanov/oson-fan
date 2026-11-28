@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { getTopicBySlug, REALISTIC_MODELS } from '@osonfan/shared';
+import { getTopicBySlug, REALISTIC_MODELS, TOPICS } from '@osonfan/shared';
 
 const publicDir = resolve(__dirname, '../../../public');
 
@@ -21,6 +21,15 @@ describe('realistic model variants', () => {
       expect(getTopicBySlug(slug), slug).toBeDefined();
       expect(existsSync(resolve(publicDir, `.${v.url}`)), v.url).toBe(true);
     }
+  });
+
+  it('includes both cell variants and preserves the nine schematic-only topics', () => {
+    expect(REALISTIC_MODELS['hayvon-hujayrasi']?.[0].url).toBe('/models/real/animal-cell.glb');
+    expect(REALISTIC_MODELS['osimlik-hujayrasi']?.[0].url).toBe('/models/real/plant-cell.glb');
+    expect(TOPICS.filter((topic) => !REALISTIC_MODELS[topic.slug]).map((topic) => topic.slug)).toEqual([
+      'piramida', 'kesik-piramida', 'silindr', 'konus', 'shar-va-sfera', 'prizma', 'parallelepiped',
+      'atom-tuzilishi', 'magnit-maydoni',
+    ]);
   });
 
   it('carry complete attribution', () => {

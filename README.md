@@ -21,6 +21,14 @@ docker compose exec api npm run db:seed
 ```
 Web: http://localhost:8080 · API docs (non-production): http://localhost:3000/api/docs when running the API locally with `npm run dev:api`.
 
+## Telefon kamerasida partaga joylashtirish
+
+Darsni telefon brauzerida HTTPS orqali oching va **Partaga joylashtirish (AR)** tugmasini bosing. Kamera ochilgach, telefonni yorug‘, tekis partaga qarating. Android Chrome WebXR rejimida yashil halqa paydo bo‘lgach, uni kerakli joyga olib boring va **Shu yerga qo‘yish** tugmasini bosing. Modelni boshqa nuqtaga ko‘chirish uchun **Qayta joylashtirish** tugmasidan foydalaning. Android Scene Viewer va iPhone/iPad Quick Look rejimlarida joylashtirishni qurilmaning AR oynasi boshqaradi. Scene Viewer modelni yuklashi uchun GLB fayl ham ochiq HTTPS manzilidan berilishi kerak.
+
+## QR statistikasi
+
+To‘liq stekda `/qr` sahifasida har bir mavzu bo‘yicha va tanlangan mavzularning jami QR orqali ochilishlari ko‘rinadi. Hisoblagich `?src=qr` havolalari va eski `?mavzu=N` havolalaridan kelgan ochilishlarni qayd etadi. Bu brauzerda ochilishlar soni, noyob odamlar soni emas. Hisob uchun foydalanuvchi ID yoki IP saqlanmaydi. API ishlamasa, dars va QR kodlar ochilaveradi.
+
 ## Scripts
 
 | Command | What it does |

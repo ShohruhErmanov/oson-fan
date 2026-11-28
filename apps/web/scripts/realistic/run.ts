@@ -5,6 +5,7 @@
  *   npm run models:realistic -- --inspect FILE   list nodes/meshes/materials of a source GLB
  */
 import { basename, resolve } from 'node:path';
+import { metalRough } from '@gltf-transform/functions';
 import { finalizeAndWrite, getIO, inspect, sourcePath, tagComponents, triangleCount } from './common';
 import { IMPORT_JOBS } from './imports';
 import { buildBodyParts3DHeart } from './bodyparts3d-heart';
@@ -44,7 +45,10 @@ for (const job of IMPORT_JOBS) {
   const doc = await io.read(input);
   const before = triangleCount(doc);
   const tagged = tagComponents(doc, job.rules);
-  const r = await finalizeAndWrite(doc, job.output, { maxTriangles: job.maxTriangles, maxTextureSize: job.maxTextureSize });
+  if (doc.getRoot().listExtensionsUsed().some((extension) => extension.extensionName === 'KHR_materials_pbrSpecularGlossiness')) {
+    await doc.transform(metalRough());
+  }
+  const r = await finalizeAndWrite(doc, job.output, job);
   const tags = [...tagged].map(([id, n]) => `${id}:${n}`).join(' ') || 'no component rules yet';
   console.log(`${job.output.padEnd(22)} ${kb(r.bytes).padStart(9)}  ${before.toLocaleString()} → ${r.triangles.toLocaleString()} tris  [${tags}]  from ${basename(input)}`);
 }

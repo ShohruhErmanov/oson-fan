@@ -81,7 +81,7 @@ Date: 2026-11-26 · Auditor: engineering team (AI-assisted) · Scope: the origin
 | 11. Yurak | The model contains a vein (kovak vena) that had no legend entry; kept as a non-selectable part. | Info | Add a legend item + description |
 | All geometry quizzes | Re-calculated: all 7 answers are correct (60, 64, 20π, 5, 36π, 60, 7). | — | — |
 
-25 of 62 components have no description in the legacy text (e.g. cylinder radius, DNA bases). The UI shows "izoh hali qo'shilmagan" instead of inventing text. These are content tasks for teachers.
+25 of 62 components have no description in the legacy text (e.g. cylinder radius, DNA bases). These entries now have supplemental explanations in `packages/shared/src/content/component-notes.ts`. The UI still has a fallback for future components without descriptions.
 
 ## 5. Reusable assets
 
@@ -91,4 +91,4 @@ Date: 2026-11-26 · Auditor: engineering team (AI-assisted) · Scope: the origin
 
 ## 6. What is still not implemented (honest status)
 
-Teacher & admin dashboards, quiz builder, uploads/object storage, QR scan analytics endpoint, assignments, achievements/badges, streaks, leaderboards, AI assistant, virtual labs, glTF animation playback, i18n (ru/en), web login UI, connecting the web app to the API. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+Teacher & admin dashboards, quiz builder, uploads/object storage, assignments, achievements/badges, streaks, leaderboards, AI assistant, virtual labs, glTF animation playback, i18n (ru/en), web login UI, connecting the web app to the API. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).

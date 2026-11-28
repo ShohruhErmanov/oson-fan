@@ -14,7 +14,11 @@ export default defineConfig({
     },
   },
   // PORT lets the dev server move when 5173 is taken by another project.
-  server: { port: Number(process.env.PORT) || 5173, host: true },
+  server: {
+    port: Number(process.env.PORT) || 5173,
+    host: true,
+    proxy: { '/api': 'http://127.0.0.1:3000' },
+  },
   preview: { port: 4173, host: true },
   build: {
     target: 'es2020',

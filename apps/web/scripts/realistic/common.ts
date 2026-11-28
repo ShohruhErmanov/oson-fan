@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Document, getBounds, NodeIO, type Mesh, type Node, type Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, draco, prune, simplify, textureCompress, weld } from '@gltf-transform/functions';
+import { dedup, draco, prune, simplify, textureCompress, weld, type SimplifyOptions } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
@@ -118,6 +118,7 @@ export interface FinalizeOptions {
   maxTriangles: number;
   maxTextureSize: number;
   sizeM?: number;
+  simplification?: Pick<SimplifyOptions, 'error' | 'lockBorder'>;
 }
 
 /** Scales to desk size, rests on the floor, simplifies, shrinks textures, Draco-compresses, writes. */
@@ -146,7 +147,13 @@ export async function finalizeAndWrite(doc: Document, outName: string, opts: Fin
   const before = triangleCount(doc);
   if (before > opts.maxTriangles) {
     await MeshoptSimplifier.ready;
-    await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: opts.maxTriangles / before, error: 0.002, lockBorder: true }));
+    await doc.transform(simplify({
+      simplifier: MeshoptSimplifier,
+      ratio: opts.maxTriangles / before,
+      error: 0.002,
+      lockBorder: true,
+      ...opts.simplification,
+    }));
   }
   await doc.transform(
     textureCompress({ encoder: sharp, resize: [opts.maxTextureSize, opts.maxTextureSize], quality: 82 }),
